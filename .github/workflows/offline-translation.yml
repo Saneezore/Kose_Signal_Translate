@@ -1,0 +1,81 @@
+name: Offline translation APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [offline-translation]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: offline-translation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LLAMA_REVISION: 1e411d8f5a1e23525fa3265dfb4bd76265465397
+      MODEL_REVISION: 3f2fe202e781633b8c0210a88e6961719e76213e
+      MODEL_SHA256: cc497fe8f033b52b3b8b00a7669e9661435432f9d4cd43f7ed24400c01507a93
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/wrapper-validation@3f131e8634966bd73d06cc69884922b02e6faf92
+      - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
+      - name: Install Android SDK components
+        run: |
+          sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;28.0.13004108' 'cmake;3.22.1'
+      - name: Fetch pinned model and runtime
+        run: |
+          work=app/build/offline-translation
+          assets="$work/assets/translation"
+          mkdir -p "$assets"
+          model_url="https://huggingface.co/tencent/Hy-MT2-1.8B-1.25Bit-GGUF/resolve/$MODEL_REVISION"
+          curl --fail --location --retry 3 "$model_url/Hy-MT2-1.8B-1.25Bit.gguf" -o "$assets/hy-mt2-cc497fe8.gguf"
+          echo "$MODEL_SHA256  $assets/hy-mt2-cc497fe8.gguf" | sha256sum --check
+          python3 .github/scripts/normalize-hymt2-gguf.py "$assets/hy-mt2-cc497fe8.gguf"
+          curl --fail --location --retry 3 "$model_url/LICENSE.txt" -o "$assets/hy-mt2-LICENSE.txt"
+
+          mkdir -p "$work/llama.cpp"
+          git -C "$work/llama.cpp" init
+          git -C "$work/llama.cpp" fetch --depth=1 https://github.com/ggml-org/llama.cpp.git "$LLAMA_REVISION"
+          git -C "$work/llama.cpp" checkout --detach FETCH_HEAD
+          cp "$work/llama.cpp/LICENSE" "$assets/llama.cpp-LICENSE.txt"
+      - name: Build ARM64 translation library
+        run: |
+          work="$PWD/app/build/offline-translation"
+          cmake="$ANDROID_HOME/cmake/3.22.1/bin/cmake"
+          ndk="$ANDROID_HOME/ndk/28.0.13004108"
+          "$cmake" -S app/src/main/cpp/local-translation -B "$work/native" \
+            -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-23 -DANDROID_STL=c++_static \
+            -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$work/llama.cpp"
+          "$cmake" --build "$work/native" --target signal_translation --parallel 4
+          install -D "$work/native/libsignal_translation.so" "$work/jniLibs/arm64-v8a/libsignal_translation.so"
+      - name: Assemble FOSS test APK
+        run: ./gradlew :app:assembleWebsiteFossProdDebug -PlocalMessageTranslation=true --no-daemon --max-workers=4
+      - name: Verify APK contents and signature
+        run: |
+          apk="$(find app/build -type f -name '*arm64-v8a*.apk' -print -quit)"
+          test -n "$apk"
+          packaged="$(unzip -p "$apk" assets/translation/hy-mt2-cc497fe8.gguf | sha256sum | cut -d ' ' -f 1)"
+          staged="$(sha256sum app/build/offline-translation/assets/translation/hy-mt2-cc497fe8.gguf | cut -d ' ' -f 1)"
+          test "$packaged" = "$staged"
+          unzip -l "$apk" lib/arm64-v8a/libsignal_translation.so
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          mkdir -p artifacts
+          cp "$apk" artifacts/signal-foss-translation-arm64.apk
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: signal-foss-translation-arm64
+          path: artifacts/signal-foss-translation-arm64.apk
+          compression-level: 0
+          if-no-files-found: error

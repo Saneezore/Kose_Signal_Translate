@@ -90,6 +90,7 @@ val selectableVariants = listOf(
   "playStagingQuickstart",
   "websiteProdSpinner",
   "websiteFossProdRelease",
+  "websiteFossProdDebug",
   "websiteGmsProdRelease",
   "githubProdSpinner",
   "githubProdRelease"
@@ -174,6 +175,14 @@ android {
   flavorDimensions += listOf("distribution", "gms", "environment")
 
   android.bundle.language.enableSplit = languageSplits
+
+  if (providers.gradleProperty("localMessageTranslation").orNull == "true") {
+    androidResources.noCompress += "gguf"
+    sourceSets.maybeCreate("foss").apply {
+      assets.srcDir(layout.buildDirectory.dir("offline-translation/assets"))
+      jniLibs.srcDir(layout.buildDirectory.dir("offline-translation/jniLibs"))
+    }
+  }
 
   debugKeystorePropertiesProvider.get().takeIf { it.isNotEmpty() }?.let { properties ->
     signingConfigs.getByName("debug").apply {
@@ -349,6 +358,9 @@ android {
       if (debugKeystorePropertiesProvider.orNull != null) {
         signingConfig = signingConfigs["debug"]
       }
+      if (providers.gradleProperty("localMessageTranslation").orNull == "true") {
+        applicationIdSuffix = ".translation"
+      }
       isDefault = true
       isMinifyEnabled = false
       proguardFiles(
@@ -485,12 +497,15 @@ android {
     }
 
     create("gms") {
+      buildConfigField("boolean", "LOCAL_MESSAGE_TRANSLATION", "false")
       dimension = "gms"
       isDefault = true
       buildConfigField("boolean", "USE_OSM", "false")
     }
 
     create("foss") {
+      val localTranslation = providers.gradleProperty("localMessageTranslation").orNull == "true"
+      buildConfigField("boolean", "LOCAL_MESSAGE_TRANSLATION", localTranslation.toString())
       dimension = "gms"
       buildConfigField("boolean", "USE_OSM", "true")
     }

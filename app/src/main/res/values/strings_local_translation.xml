@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translate_to_english">Translate to English</string>
+    <string name="local_translate_to_chinese">Translate to Chinese</string>
+    <string name="local_translation_busy">Another message is being translated</string>
+    <string name="local_translation_started">Translating on this device…</string>
+    <string name="local_translation_failed">Couldn’t translate this message</string>
+</resources>

@@ -144,6 +144,7 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientForeverObserver;
 import org.thoughtcrime.securesms.revealable.ViewOnceMessageView;
 import org.thoughtcrime.securesms.stickers.StickerUrl;
+import org.thoughtcrime.securesms.translation.LocalMessageTranslation;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.InterceptableLongClickCopyLinkSpan;
 import org.thoughtcrime.securesms.util.LongClickMovementMethod;
@@ -846,6 +847,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   @Override
   public void unbind() {
     isBound = false;
+    LocalMessageTranslation.clear(bodyText);
 
     if (author != null) {
       author.removeForeverObserver(this);
@@ -1265,7 +1267,10 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         bodyText.setMaxLines(Integer.MAX_VALUE);
       }
 
-      bodyText.setTextAsync(StringUtil.trim(styledText));
+      bodyText.setTextAsync(LocalMessageTranslation.decorate(bodyText, StringUtil.trim(styledText), messageRecord,
+                                                             messageRequestAccepted && !isMessageDetails && !isContentCondensed() &&
+                                                             !hasExtraText(messageRecord) && TextUtils.isEmpty(searchQuery) &&
+                                                             batchSelected.isEmpty() && !MessageRecordUtil.hasPoll(messageRecord)));
       bodyText.setVisibility(View.VISIBLE);
 
       if (conversationMessage.getBottomButton() != null) {

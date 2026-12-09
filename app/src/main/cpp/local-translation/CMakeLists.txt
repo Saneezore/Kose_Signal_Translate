@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.22)
+project(signal_translation LANGUAGES C CXX)
+
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+
+add_subdirectory("${LLAMA_SOURCE_DIR}" llama)
+add_library(signal_translation SHARED translation.cpp)
+target_compile_features(signal_translation PRIVATE cxx_std_17)
+target_link_libraries(signal_translation PRIVATE llama)
+target_link_options(signal_translation PRIVATE "-Wl,--exclude-libs,ALL")

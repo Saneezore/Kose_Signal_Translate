@@ -48,6 +48,7 @@ import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.recipients.Recipient
+import org.thoughtcrime.securesms.translation.LocalMessageTranslation
 import org.thoughtcrime.securesms.util.InterceptableLongClickCopyLinkSpan
 import org.thoughtcrime.securesms.util.LongClickMovementMethod
 import org.thoughtcrime.securesms.util.MAX_BODY_DISPLAY_LENGTH
@@ -443,7 +444,13 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     val bodyText = StringUtil.trim(styledText)
 
     binding.body.visible = bodyText.isNotEmpty()
-    binding.body.text = bodyText
+    binding.body.text = LocalMessageTranslation.decorate(
+      binding.body,
+      bodyText,
+      record,
+      conversationContext.isMessageRequestAccepted && conversationContext.selectedItems.isEmpty() &&
+        conversationContext.searchQuery.isNullOrEmpty() && !isContentCondensed() && !record.hasExtraText()
+    )
   }
 
   private fun linkifyMessageBody(messageBody: Spannable) {
