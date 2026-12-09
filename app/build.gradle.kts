@@ -181,8 +181,9 @@ android {
   if (localMessageTranslation) {
     androidResources.noCompress += "gguf"
     sourceSets.maybeCreate("foss").apply {
-      assets.srcDir(layout.buildDirectory.dir("offline-translation/assets"))
-      jniLibs.srcDir(layout.buildDirectory.dir("offline-translation/jniLibs"))
+      val stagedTranslation = layout.buildDirectory.dir("offline-translation").get()
+      assets.directories += stagedTranslation.dir("assets").asFile.path
+      jniLibs.directories += stagedTranslation.dir("jniLibs").asFile.path
     }
   }
 
