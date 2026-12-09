@@ -74,7 +74,18 @@ jobs:
           "$cmake" --build "$work/native" --target signal_translation --parallel 4
           install -D "$work/native/libsignal_translation.so" "$work/jniLibs/arm64-v8a/libsignal_translation.so"
       - name: Assemble FOSS test APK
-        run: ./gradlew :Signal-Android:assembleWebsiteFossProdDebug -PlocalMessageTranslation=true --no-daemon --max-workers=4
+        run: |
+          free -h
+          df -h "$RUNNER_TEMP"
+          swap_file="$RUNNER_TEMP/signal-gradle.swap"
+          sudo fallocate -l 6G "$swap_file"
+          sudo chmod 600 "$swap_file"
+          sudo mkswap "$swap_file"
+          sudo swapon "$swap_file"
+          ./gradlew :Signal-Android:assembleWebsiteFossProdDebug -PlocalMessageTranslation=true \
+            --no-daemon --max-workers=2 \
+            '-Dorg.gradle.jvmargs=-Xmx4g -Xms256m -XX:MaxMetaspaceSize=1g' \
+            '-Pkotlin.daemon.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m'
       - name: Verify APK contents and signature
         run: |
           apk="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
