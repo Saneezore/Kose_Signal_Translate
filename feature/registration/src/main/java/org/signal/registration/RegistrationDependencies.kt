@@ -24,6 +24,7 @@ import org.signal.registration.util.SensitiveLog
  *   the actual app would just pass null.
  * @param debugLogCallback Callback to launch the debug log viewer. The actual app provides the real implementation.
  * @param proxyConfigCallback Callback to launch the proxy configuration settings. The actual app provides the real implementation.
+ * @param preferLinkedDeviceOnWelcome Whether to offer linking first on the welcome screen, including on phones.
  * @param contactSupportController Lets the user contact support, optionally attaching a debug log. The actual app provides the real implementation.
  */
 class RegistrationDependencies(

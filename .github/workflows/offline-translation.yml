@@ -82,6 +82,8 @@ jobs:
           test "$packaged" = "$staged"
           unzip -l "$apk" lib/arm64-v8a/libsignal_translation.so
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          app_id="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump packagename "$apk")"
+          test "$app_id" = org.thoughtcrime.securesms.translation
           mkdir -p artifacts
           cp "$apk" artifacts/signal-foss-translation-arm64.apk
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

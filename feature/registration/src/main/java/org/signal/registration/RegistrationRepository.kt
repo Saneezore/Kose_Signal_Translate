@@ -120,6 +120,7 @@ class RegistrationRepository(
   val isPhoneNumberlessRegistrationAvailable: Boolean = false,
   private val isGooglePlayBillingAvailable: Boolean = false,
   private val signalLoginPurchaseApi: OneTimePurchaseApi,
+  val preferLinkedDeviceOnWelcome: Boolean = false,
   private val googlePlayServicesStatus: () -> PaymentAvailability = { PaymentAvailability.fromConnectionResult(GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context)) }
 ) {
 
@@ -154,6 +155,7 @@ class RegistrationRepository(
         storageController = dependencies.storageController,
         isLinkAndSyncAvailable = dependencies.isLinkAndSyncAvailable,
         isPhoneNumberlessRegistrationAvailable = dependencies.isPhoneNumberlessRegistrationAvailable,
+        preferLinkedDeviceOnWelcome = dependencies.preferLinkedDeviceOnWelcome,
         isGooglePlayBillingAvailable = dependencies.isGooglePlayBillingAvailable,
         signalLoginPurchaseApi = BillingFactory.createOneTimePurchaseApi(
           context = application,
