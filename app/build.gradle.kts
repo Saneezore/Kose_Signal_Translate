@@ -336,20 +336,16 @@ android {
     buildConfigField("boolean", "LINK_DEVICE_UX_ENABLED", "false")
 
     ndk {
-      abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+      abiFilters += if (localMessageTranslation) listOf("arm64-v8a") else listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
     }
     resourceConfigurations += listOf()
 
     splits {
       abi {
-        isEnable = !project.hasProperty("generateBaselineProfile")
+        isEnable = !localMessageTranslation && !project.hasProperty("generateBaselineProfile")
         reset()
-        if (localMessageTranslation) {
-          include("arm64-v8a")
-        } else {
-          include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-        }
-        isUniversalApk = !localMessageTranslation
+        include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        isUniversalApk = true
       }
     }
 
