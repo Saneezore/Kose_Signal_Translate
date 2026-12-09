@@ -18,7 +18,7 @@ std::vector<llama_token> tokenize(const llama_vocab * vocab, const std::string &
     return tokens;
 }
 
-std::string translate(const char * path, const std::string & body, bool to_english) {
+std::string translate(const char * path, const std::string & body, int target) {
     // Keep runtime diagnostics out of Android logs.
     llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
     llama_backend_init();
@@ -30,9 +30,11 @@ std::string translate(const char * path, const std::string & body, bool to_engli
     if (!model) return {};
 
     const llama_vocab * vocab = llama_model_get_vocab(model.get());
-    const std::string instruction = to_english
+    const std::string instruction = target == 0
         ? "将以下文本翻译成英语，只输出译文，不要额外解释：\n\n"
-        : "Translate the following text into Simplified Chinese. Output only the translation.\n\n";
+        : target == 2
+            ? "Translate the following text into Traditional Chinese. Output only the translation.\n\n"
+            : "Translate the following text into Simplified Chinese. Output only the translation.\n\n";
     auto tokens = tokenize(vocab, "<｜hy_begin▁of▁sentence｜><｜hy_User｜>" + instruction, true);
     const auto source = tokenize(vocab, body, false);
     const auto suffix = tokenize(vocab, "<｜hy_Assistant｜>", true);
@@ -76,7 +78,7 @@ std::string translate(const char * path, const std::string & body, bool to_engli
 
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_org_thoughtcrime_securesms_translation_LocalMessageTranslation_translateNative(
-    JNIEnv * env, jobject, jstring model_path, jbyteArray input, jboolean to_english) {
+    JNIEnv * env, jobject, jstring model_path, jbyteArray input, jint target) {
     const char * path = env->GetStringUTFChars(model_path, nullptr);
     if (!path) return nullptr;
 
@@ -84,7 +86,7 @@ Java_org_thoughtcrime_securesms_translation_LocalMessageTranslation_translateNat
     try {
         std::string body(env->GetArrayLength(input), '\0');
         env->GetByteArrayRegion(input, 0, body.size(), reinterpret_cast<jbyte *>(body.data()));
-        if (!env->ExceptionCheck()) result = translate(path, body, to_english);
+        if (!env->ExceptionCheck()) result = translate(path, body, target);
     } catch (const std::exception &) {
         // Signal the failure without exposing message text in error output.
     }

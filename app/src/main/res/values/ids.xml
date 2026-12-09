@@ -34,5 +34,4 @@
     <item name="edittext_clear_formatting" type="id" />
 
     <item name="nav_host_wrapper_container" type="id" />
-    <item name="local_message_translation_binding" type="id" />
 </resources>
