@@ -53,7 +53,7 @@ std::string translate(const char * path, const std::string & body, bool to_engli
 
     const std::unique_ptr<llama_sampler, decltype(&llama_sampler_free)> sampler(
         llama_sampler_chain_init(llama_sampler_chain_default_params()), llama_sampler_free);
-    llama_sampler_chain_add(sampler.get(), llama_sampler_init_penalties(64, 1.05f, 0.0f, 0.0f));
+    llama_sampler_chain_add(sampler.get(), llama_sampler_init_penalties(llama_vocab_n_tokens(vocab), 64, 1.05f, 0.0f, 0.0f));
     llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_k(20));
     llama_sampler_chain_add(sampler.get(), llama_sampler_init_top_p(0.6f, 1));
     llama_sampler_chain_add(sampler.get(), llama_sampler_init_temp(0.7f));
