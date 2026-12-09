@@ -40,6 +40,8 @@ import java.util.concurrent.Executors
 
 @Keep
 object LocalMessageTranslation {
+  const val CHECK_INTERVAL_MS = 15_000L
+
   private const val MODEL = "hy-mt2-cc497fe8.gguf"
   private val worker = Executors.newSingleThreadExecutor()
   private val main = Handler(Looper.getMainLooper())
@@ -50,7 +52,7 @@ object LocalMessageTranslation {
   private data class Bubble(val key: MessageKey, val original: CharSequence)
 
   // Main-thread state. Weak keys let recycled or discarded views be collected.
-  private val bubbles = WeakHashMap<EmojiTextView, Bubble>()
+  private val bubbles = WeakHashMap<EmojiTextView, Unit>()
   private val recent = LruCache<MessageKey, String>(64)
   private val failed = LruCache<MessageKey, Unit>(64)
   private var translating = false
@@ -83,6 +85,7 @@ object LocalMessageTranslation {
   @JvmStatic
   fun clear(view: EmojiTextView) {
     bubbles.remove(view)
+    view.setTag(R.id.local_message_translation_binding, null)
   }
 
   @JvmStatic
@@ -104,7 +107,8 @@ object LocalMessageTranslation {
     }
     val key = MessageKey(record.threadId, record.id, record.body.trim(), target)
     val bubble = Bubble(key, original)
-    bubbles[view] = bubble
+    view.setTag(R.id.local_message_translation_binding, bubble)
+    bubbles[view] = Unit
     recent.get(key)?.let { return withTranslation(view, original, it) }
 
     val action = view.context.getString(if (target == Language.ENGLISH) R.string.local_translate_to_english else R.string.local_translate_to_chinese)
@@ -113,7 +117,7 @@ object LocalMessageTranslation {
     display.append(action)
     display.setSpan(object : ClickableSpan() {
       override fun onClick(widget: View) {
-        if (widget !is EmojiTextView || !widget.isAttachedToWindow || bubbles[widget] !== bubble) return
+        if (widget !is EmojiTextView || !widget.isAttachedToWindow || widget.getTag(R.id.local_message_translation_binding) !== bubble) return
         val context = widget.context.applicationContext
         if (translating) {
           Toast.makeText(context, R.string.local_translation_busy, Toast.LENGTH_SHORT).show()
@@ -137,7 +141,7 @@ object LocalMessageTranslation {
     val target = deviceLanguage() ?: return
     val now = SystemClock.elapsedRealtime()
     if (translating || now < nextAutomaticCheck || context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true) return
-    nextAutomaticCheck = now + 15_000
+    nextAutomaticCheck = now + CHECK_INTERVAL_MS
 
     val candidates = withContext(SignalDispatchers.IO) {
       MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId, limit = 5, filterCollapsed = true)).use { reader ->
@@ -159,15 +163,18 @@ object LocalMessageTranslation {
       val result = runTranslation(context, key.source, key.target)
       main.post {
         translating = false
-        nextAutomaticCheck = SystemClock.elapsedRealtime() + 15_000
+        nextAutomaticCheck = SystemClock.elapsedRealtime() + CHECK_INTERVAL_MS
         if (result == null) {
           failed.put(key, Unit)
           if (manual) Toast.makeText(context, R.string.local_translation_failed, Toast.LENGTH_SHORT).show()
         } else {
           failed.remove(key)
           recent.put(key, result)
-          bubbles.entries.filter { it.value.key == key }.forEach { (view, bubble) ->
-            view.setTextAsync(withTranslation(view, bubble.original, result))
+          for (view in bubbles.keys.toList()) {
+            val bubble = view.getTag(R.id.local_message_translation_binding) as? Bubble
+            if (bubble?.key == key) {
+              view.setTextAsync(withTranslation(view, bubble.original, result))
+            }
           }
         }
       }

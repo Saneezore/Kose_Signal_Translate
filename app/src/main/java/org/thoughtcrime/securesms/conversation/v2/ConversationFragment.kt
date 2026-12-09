@@ -1131,7 +1131,7 @@ class ConversationFragment :
       viewLifecycleOwner.lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
           while (true) {
-            delay(15_000)
+            delay(LocalMessageTranslation.CHECK_INTERVAL_MS)
             val threadId = viewModel.threadId
             if (threadId > 0 && isDisplayedByHost() && !viewModel.hasMessageRequestState) {
               LocalMessageTranslation.translateRecent(context, threadId)

@@ -344,8 +344,12 @@ android {
       abi {
         isEnable = !project.hasProperty("generateBaselineProfile")
         reset()
-        include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-        isUniversalApk = true
+        if (localMessageTranslation) {
+          include("arm64-v8a")
+        } else {
+          include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
+        isUniversalApk = !localMessageTranslation
       }
     }
 
