@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import org.signal.core.ui.compose.EventDrivenViewModel
 import org.signal.core.util.logging.Log
+import org.signal.registration.RegistrationDependencies
 import org.signal.registration.RegistrationFlowEvent
 import org.signal.registration.RegistrationFlowState
 import org.signal.registration.RegistrationRepository
@@ -39,7 +40,11 @@ class WelcomeScreenViewModel(
     private val TAG = Log.tag(WelcomeScreenViewModel::class)
   }
 
-  private val _state = MutableStateFlow(WelcomeScreenState(isLinkAndSyncAvailable = repository.isLinkAndSyncAvailable, showRestoreOrTransfer = false))
+  private val _state = MutableStateFlow(WelcomeScreenState(
+    isLinkAndSyncAvailable = repository.isLinkAndSyncAvailable,
+    showRestoreOrTransfer = false,
+    preferLinkedDevice = RegistrationDependencies.get().preferLinkedDeviceOnWelcome
+  ))
   val state: StateFlow<WelcomeScreenState> = _state.asStateFlow()
 
   private val _actions = Channel<WelcomeScreenActions>(Channel.BUFFERED)

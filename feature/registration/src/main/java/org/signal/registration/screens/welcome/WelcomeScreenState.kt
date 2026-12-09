@@ -8,6 +8,7 @@ package org.signal.registration.screens.welcome
 data class WelcomeScreenState(
   /** Gates whether the link device option is shown as the primary path on large devices. */
   val isLinkAndSyncAvailable: Boolean = false,
+  val preferLinkedDevice: Boolean = false,
   /**
    * Whether to offer the restore-or-transfer option. Hidden during a re-registration, and kept hidden until the parent
    * flow has finished loading so we never briefly show it before learning that pre-existing data exists.

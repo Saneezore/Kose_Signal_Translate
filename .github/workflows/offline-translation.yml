@@ -32,7 +32,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
       - name: Install Android SDK components
         run: |
-          sdkmanager --install 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;28.0.13004108' 'cmake;3.22.1'
+          sdk="${ANDROID_HOME:-$RUNNER_TEMP/android-sdk}"
+          tools="$RUNNER_TEMP/signal-android-tools.zip"
+          curl --fail --location --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip -o "$tools"
+          echo "04453066b540409d975c676d781da1477479dde3761310f1a7eb92a1dfb15af7  $tools" | sha256sum --check
+          mkdir -p "$sdk/cmdline-tools/signal"
+          unzip -q "$tools" -d "$RUNNER_TEMP/signal-tools"
+          cp -a "$RUNNER_TEMP/signal-tools/cmdline-tools/." "$sdk/cmdline-tools/signal/"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk" >> "$GITHUB_ENV"
+          sdkmanager="$sdk/cmdline-tools/signal/bin/sdkmanager"
+          "$sdkmanager" --sdk_root="$sdk" --licenses < <(yes)
+          "$sdkmanager" --sdk_root="$sdk" --install 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;28.0.13004108' 'cmake;3.22.1'
       - name: Fetch pinned model and runtime
         run: |
           work=app/build/offline-translation

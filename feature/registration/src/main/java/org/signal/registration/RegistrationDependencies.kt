@@ -36,7 +36,8 @@ class RegistrationDependencies(
   val sensitiveLogger: Log.Logger?,
   val debugLogCallback: ((Context) -> Unit)?,
   val proxyConfigCallback: ((Context) -> Unit)?,
-  val contactSupportController: ContactSupportController?
+  val contactSupportController: ContactSupportController?,
+  val preferLinkedDeviceOnWelcome: Boolean = false
 ) {
   companion object {
     lateinit var dependencies: RegistrationDependencies

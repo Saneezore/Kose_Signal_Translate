@@ -28,6 +28,8 @@ plugins {
   id("pseudo-locales")
 }
 
+val localMessageTranslation = providers.gradleProperty("localMessageTranslation").orNull == "true"
+
 val staticIps = Properties().apply { file("static-ips.properties").reader().use { load(it) } }
 staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getProperty(it) }
 
@@ -176,7 +178,7 @@ android {
 
   android.bundle.language.enableSplit = languageSplits
 
-  if (providers.gradleProperty("localMessageTranslation").orNull == "true") {
+  if (localMessageTranslation) {
     androidResources.noCompress += "gguf"
     sourceSets.maybeCreate("foss").apply {
       assets.srcDir(layout.buildDirectory.dir("offline-translation/assets"))
@@ -261,6 +263,7 @@ android {
   }
 
   defaultConfig {
+    manifestPlaceholders["signalAppLabel"] = "@string/app_name"
     if (currentHotfixVersion >= maxHotfixVersions) {
       throw AssertionError("Hotfix version offset is too large!")
     }
@@ -357,9 +360,6 @@ android {
     getByName("debug") {
       if (debugKeystorePropertiesProvider.orNull != null) {
         signingConfig = signingConfigs["debug"]
-      }
-      if (providers.gradleProperty("localMessageTranslation").orNull == "true") {
-        applicationIdSuffix = ".translation"
       }
       isDefault = true
       isMinifyEnabled = false
@@ -504,8 +504,11 @@ android {
     }
 
     create("foss") {
-      val localTranslation = providers.gradleProperty("localMessageTranslation").orNull == "true"
-      buildConfigField("boolean", "LOCAL_MESSAGE_TRANSLATION", localTranslation.toString())
+      buildConfigField("boolean", "LOCAL_MESSAGE_TRANSLATION", localMessageTranslation.toString())
+      if (localMessageTranslation) {
+        applicationIdSuffix = ".translation"
+        manifestPlaceholders["signalAppLabel"] = "@string/local_translation_app_name"
+      }
       dimension = "gms"
       buildConfigField("boolean", "USE_OSM", "true")
     }
