@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import org.signal.registration.RegistrationActivity
 import org.signal.registration.RegistrationRoute
+import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.MainActivity
 
 /**
@@ -18,11 +19,17 @@ object RegistrationIntents {
 
   @JvmStatic
   fun newIntentForNewRegistration(context: Context): Intent {
+    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+      return newIntentForReLinkDevice(context)
+    }
     return RegistrationActivity.createIntent(context, nextIntent = MainActivity.clearTop(context))
   }
 
   @JvmStatic
   fun newIntentForReRegistration(context: Context): Intent {
+    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+      return newIntentForReLinkDevice(context)
+    }
     return RegistrationActivity.createIntent(context, nextIntent = MainActivity.clearTop(context), startFresh = true)
   }
 

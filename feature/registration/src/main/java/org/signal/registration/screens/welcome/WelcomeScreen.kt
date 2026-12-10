@@ -296,7 +296,7 @@ private fun LargeLayout(
                 .padding(bottom = 8.dp)
             )
 
-            if (displayLinkAsPrimaryOption || state.preferLinkedDevice) {
+            if (displayLinkAsPrimaryOption) {
               SecondaryDeviceCallToActionButtons(
                 onEvent = onEvent
               )

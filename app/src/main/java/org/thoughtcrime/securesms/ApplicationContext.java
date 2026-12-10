@@ -475,8 +475,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
           context.startActivity(EditProxyActivity.intent(context));
           return Unit.INSTANCE;
         },
-        new AppContactSupportController(),
-        BuildConfig.LOCAL_MESSAGE_TRANSLATION
+        new AppContactSupportController()
       )
     );
   }

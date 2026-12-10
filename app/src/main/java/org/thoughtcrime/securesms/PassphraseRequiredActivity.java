@@ -273,10 +273,16 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
   }
 
   private Intent getTransferOrRestoreIntent() {
+    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION && SignalStore.account().isPrimaryDevice()) {
+      return RegistrationIntents.newIntentForReLinkDevice(this);
+    }
     return RegistrationActivity.createIntent(this, MainActivity.clearTop(this));
   }
 
   private Intent getResumeRegistrationIntent() {
+    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION && SignalStore.account().isPrimaryDevice()) {
+      return RegistrationIntents.newIntentForReLinkDevice(this);
+    }
     return RegistrationActivity.createIntent(this, MainActivity.clearTop(this));
   }
 

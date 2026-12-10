@@ -39,11 +39,7 @@ class WelcomeScreenViewModel(
     private val TAG = Log.tag(WelcomeScreenViewModel::class)
   }
 
-  private val _state = MutableStateFlow(WelcomeScreenState(
-    isLinkAndSyncAvailable = repository.isLinkAndSyncAvailable,
-    showRestoreOrTransfer = false,
-    preferLinkedDevice = repository.preferLinkedDeviceOnWelcome
-  ))
+  private val _state = MutableStateFlow(WelcomeScreenState(isLinkAndSyncAvailable = repository.isLinkAndSyncAvailable, showRestoreOrTransfer = false))
   val state: StateFlow<WelcomeScreenState> = _state.asStateFlow()
 
   private val _actions = Channel<WelcomeScreenActions>(Channel.BUFFERED)
