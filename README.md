@@ -1,3 +1,8 @@
+Signal but with local LLM language translation. Currently assumes Simp CH ↔ Eng conversation, with potential support for all of Tencent Hy-MT2-1.8B’s supported languages.
+
+<details>
+<summary>Twin Helix Signal-FOSS README</summary>
+
 # Signal Android
 
 Signal is a simple, powerful, and secure messenger that uses your phone's data connection (WiFi/4G/5G) to communicate securely.
@@ -68,3 +73,5 @@ Copyright 2013 Signal Messenger, LLC
 Licensed under the GNU AGPLv3: https://www.gnu.org/licenses/agpl-3.0.html
 
 Google Play and the Google Play logo are trademarks of Google LLC.
+
+</details>

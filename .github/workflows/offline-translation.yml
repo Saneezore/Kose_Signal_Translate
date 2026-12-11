@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [offline-translation]
-    tags: ['v0.1.0']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
   contents: read
@@ -17,7 +17,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      signal_build: ${{ steps.version.outputs.build }}
       signal_version: ${{ steps.version.outputs.version }}
     strategy:
       fail-fast: false
@@ -43,13 +42,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Read upstream Signal build
+      - name: Read upstream Signal version
         id: version
         run: |
           python3 - <<'PYVERSION' >> "$GITHUB_OUTPUT"
           import pathlib, re
           gradle = pathlib.Path("app/build.gradle.kts").read_text()
-          print("build=" + re.search(r"^val canonicalVersionCode = (\d+)$", gradle, re.M)[1])
           print("version=" + re.search(r'^val canonicalVersionName = "([^"]+)"$', gradle, re.M)[1])
           PYVERSION
       - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
@@ -147,7 +145,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref == 'refs/tags/v0.1.0'
+    if: github.event_name == 'push' && github.ref_type == 'tag'
     needs: build
     permissions:
       contents: write
@@ -155,16 +153,21 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      BUILD: ${{ needs.build.outputs.signal_build }}
       SIGNAL_VERSION: ${{ needs.build.outputs.signal_version }}
     steps:
       - name: Extract and publish both APKs
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --dir packages
-          linked=packages/signal-translate-linked-arm64/signal-translate-linked-arm64.apk
-          standalone=packages/signal-translate-standalone-arm64/signal-translate-standalone-arm64.apk
-          test -s "$linked" && test -s "$standalone"
+          test -n "$SIGNAL_VERSION"
+          assets=()
+          for mode in linked standalone; do
+            source="packages/signal-translate-$mode-arm64/signal-translate-$mode-arm64.apk"
+            target="packages/signal-translate-$mode-$GITHUB_REF_NAME-build-$SIGNAL_VERSION-arm64.apk"
+            test -s "$source"
+            mv "$source" "$target"
+            assets+=("$target")
+          done
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$GITHUB_REF_NAME (Build $BUILD)" \
+            --title "$GITHUB_REF_NAME (Build $SIGNAL_VERSION)" \
             --notes "Based on Signal $SIGNAL_VERSION. Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone." \
-            "$linked" "$standalone"
+            "${assets[@]}"
