@@ -56,6 +56,10 @@ object LocalMessageTranslation {
 
   private enum class Language(val nativeId: Int) { ENGLISH(0), SIMPLIFIED_CHINESE(1), TRADITIONAL_CHINESE(2) }
 
+  // Compiled once. Mixed-script messages qualify in either direction.
+  private val han = Regex("""\p{script=Han}""")
+  private val latin = Regex("""\p{script=Latin}""")
+
   private data class MessageKey(val threadId: Long, val id: Long, val source: String, val target: Language)
   private class Bubble(val key: MessageKey, val original: CharSequence, val container: View) : View.OnLayoutChangeListener {
     private var tint: GradientDrawable? = null
@@ -112,7 +116,7 @@ object LocalMessageTranslation {
   private fun isEligible(record: MessageRecord): Boolean {
     val body = record.body
     return !record.isOutgoing && record.isSecure && !record.isUpdate && !record.isViewOnce && !record.isRemoteDelete && record.expiresIn == 0L &&
-      body.length <= 600 && body.any { it.isLetter() } && '\uFFFC' !in body &&
+      body.length <= 600 && body.indices.any { Character.isLetter(body.codePointAt(it)) } && '\uFFFC' !in body &&
       record.messageRanges?.ranges?.none { it.style == BodyRangeList.BodyRange.Style.SPOILER } != false
   }
 
@@ -158,10 +162,11 @@ object LocalMessageTranslation {
     val target = deviceLanguage() ?: return
     val power = context.getSystemService(PowerManager::class.java)
     if (!visible() || power?.isPowerSaveMode == true) return
+    val sourceScript = if (target == Language.ENGLISH) han else latin
     val candidates = withContext(SignalDispatchers.IO) {
       MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId, limit = 5, filterCollapsed = true, incomingOnly = true)).use { reader ->
         generateSequence(reader::getNext)
-          .filter(::isEligible)
+          .filter { isEligible(it) && sourceScript.containsMatchIn(it.body) }
           .map { MessageKey(it.threadId, it.id, it.body.trim(), target) }
           .toList()
       }
