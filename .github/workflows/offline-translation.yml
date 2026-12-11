@@ -3,7 +3,7 @@ name: Offline translation APK
 on:
   workflow_dispatch:
   push:
-    branches: [offline-translation]
+    branches: [main]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
 permissions:
@@ -57,7 +57,7 @@ jobs:
       - uses: gradle/actions/wrapper-validation@3f131e8634966bd73d06cc69884922b02e6faf92
       - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/offline-translation' }}
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Install Android SDK components
         run: |
           sdk="${ANDROID_HOME:-$RUNNER_TEMP/android-sdk}"
