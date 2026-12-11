@@ -1,5 +1,7 @@
 Signal but with local LLM language translation. Currently assumes Simp CH ↔ Eng conversation, with potential support for all of Tencent Hy-MT2-1.8B’s supported languages.
 
+Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.
+
 <details>
 <summary>Twin Helix Signal-FOSS README</summary>
 
