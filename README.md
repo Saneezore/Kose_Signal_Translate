@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/signal-translate.svg" width="80" height="80" alt="Signal Translate logo">
+</p>
+
 Signal but with local LLM language translation. Currently assumes Simp CH ↔ Eng conversation, with potential support for all of Tencent Hy-MT3-1.8B’s supported languages.
 
 Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.

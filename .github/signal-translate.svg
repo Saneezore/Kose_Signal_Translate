@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="holographic" gradientUnits="userSpaceOnUse" x1="7" y1="5" x2="57" y2="57">
+      <stop offset="0" stop-color="#C9F9FF"/>
+      <stop offset="0.22" stop-color="#C0A0FF"/>
+      <stop offset="0.5" stop-color="#7F52D7"/>
+      <stop offset="0.72" stop-color="#E6BFFF"/>
+      <stop offset="1" stop-color="#9ECFEF"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#holographic)" d="M32,3 C49,3 61,14 61,30 C61,47 48,58 32,58 C27,58 23,57 19,55 L6,60 L9,47 C5,42 3,37 3,30 C3,14 16,3 32,3 Z"/>
+  <path fill="none" stroke="#27123E" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" d="M17,17 L21,21 M14,27 L20,27 L20,43 L25,39 M29,17 L46,17 Q42,26 28,31 M31,19 Q37,27 48,30 M29,35 L46,35 M26,41 L49,41 M37.5,30 L37.5,47"/>
+</svg>
