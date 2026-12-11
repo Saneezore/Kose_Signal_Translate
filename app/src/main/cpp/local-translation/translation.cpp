@@ -6,7 +6,6 @@
 #include <vector>
 
 namespace {
-static_assert(GGML_TYPE_STQ1_0 == 43, "Keep the packaged GGUF type IDs in sync");
 constexpr int context_size = 768;
 constexpr int max_output_tokens = 256;
 

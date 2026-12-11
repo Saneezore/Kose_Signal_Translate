@@ -43,7 +43,8 @@ import java.util.concurrent.TimeUnit
 
 @Keep
 object LocalMessageTranslation {
-  private const val MODEL = "hy-mt2-cc497fe8.gguf"
+  private const val MODEL = "hy-mt3-bae6e591.gguf"
+  private const val PREVIOUS_MODEL = "hy-mt2-cc497fe8.gguf"
   private val worker = ScheduledThreadPoolExecutor(1) { task ->
     Thread({
       Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
@@ -242,6 +243,7 @@ object LocalMessageTranslation {
             temp.outputStream().buffered().use { output -> input.copyTo(output) }
           }
           if (!temp.renameTo(model)) throw IOException("Could not install packaged translation model")
+          File(context.noBackupFilesDir, PREVIOUS_MODEL).delete()
         } finally {
           temp.delete()
         }

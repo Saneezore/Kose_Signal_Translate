@@ -25,8 +25,8 @@ jobs:
     timeout-minutes: 110
     env:
       LLAMA_REVISION: 1e411d8f5a1e23525fa3265dfb4bd76265465397
-      MODEL_REVISION: 3f2fe202e781633b8c0210a88e6961719e76213e
-      MODEL_SHA256: cc497fe8f033b52b3b8b00a7669e9661435432f9d4cd43f7ed24400c01507a93
+      MODEL_REVISION: 02969629feae5b30a9c084179517a5de188f8862
+      MODEL_SHA256: bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942
     steps:
       - name: Check release signing configuration
         env:
@@ -77,11 +77,10 @@ jobs:
           work=app/build/offline-translation
           assets="$work/assets/translation"
           mkdir -p "$assets"
-          model_url="https://huggingface.co/tencent/Hy-MT2-1.8B-1.25Bit-GGUF/resolve/$MODEL_REVISION"
-          curl --fail --location --retry 3 "$model_url/Hy-MT2-1.8B-1.25Bit.gguf" -o "$assets/hy-mt2-cc497fe8.gguf"
-          echo "$MODEL_SHA256  $assets/hy-mt2-cc497fe8.gguf" | sha256sum --check
-          python3 .github/scripts/normalize-hymt2-gguf.py "$assets/hy-mt2-cc497fe8.gguf"
-          curl --fail --location --retry 3 "$model_url/LICENSE.txt" -o "$assets/hy-mt2-LICENSE.txt"
+          model_url="https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/$MODEL_REVISION"
+          curl --fail --location --retry 3 "$model_url/Hy-MT3-1.8B-Q4_K_M.gguf" -o "$assets/hy-mt3-bae6e591.gguf"
+          echo "$MODEL_SHA256  $assets/hy-mt3-bae6e591.gguf" | sha256sum --check
+          curl --fail --location --retry 3 "$model_url/LICENSE.txt" -o "$assets/hy-mt3-LICENSE.txt"
 
           mkdir -p "$work/llama.cpp"
           git -C "$work/llama.cpp" init
@@ -120,8 +119,8 @@ jobs:
         run: |
           apk="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
           test -n "$apk"
-          packaged="$(unzip -p "$apk" assets/translation/hy-mt2-cc497fe8.gguf | sha256sum | cut -d ' ' -f 1)"
-          staged="$(sha256sum app/build/offline-translation/assets/translation/hy-mt2-cc497fe8.gguf | cut -d ' ' -f 1)"
+          packaged="$(unzip -p "$apk" assets/translation/hy-mt3-bae6e591.gguf | sha256sum | cut -d ' ' -f 1)"
+          staged="$(sha256sum app/build/offline-translation/assets/translation/hy-mt3-bae6e591.gguf | cut -d ' ' -f 1)"
           test "$packaged" = "$staged"
           unzip -l "$apk" lib/arm64-v8a/libsignal_translation.so
           mkdir -p artifacts
