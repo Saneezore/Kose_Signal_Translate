@@ -84,7 +84,7 @@
         android:backupAgent=".absbackup.SignalBackupAgent"
         android:enableOnBackInvokedCallback="false"
         android:fullBackupOnly="false"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="${signalAppIcon}"
         android:label="${signalAppLabel}"
         android:largeHeap="true"
         android:resizeableActivity="true"
@@ -981,10 +981,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher" />
+                android:resource="${signalAppIcon}" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher" />
+                android:resource="${signalAppIcon}" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />

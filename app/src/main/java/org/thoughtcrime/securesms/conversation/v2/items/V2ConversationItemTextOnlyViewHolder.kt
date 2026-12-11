@@ -446,6 +446,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     binding.body.visible = bodyText.isNotEmpty()
     binding.body.text = LocalMessageTranslation.decorate(
       binding.body,
+      binding.bodyWrapper,
       bodyText,
       record,
       conversationContext.isMessageRequestAccepted && conversationContext.selectedItems.isEmpty() &&
@@ -873,6 +874,8 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       messageRecord.isOutgoing && messageRecord.isIdentityMismatchFailure -> {
         conversationContext.clickListener.onIncomingIdentityMismatchClicked(messageRecord.fromRecipient.id)
       }
+
+      LocalMessageTranslation.translateTapped(binding.body) -> Unit
 
       else -> {
         conversationContext.clickListener.onItemClick(getMultiselectPartForLatestTouch())

@@ -10,11 +10,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.os.SystemClock
+import android.graphics.drawable.GradientDrawable
+import android.os.Process
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.TextPaint
-import android.text.style.ClickableSpan
 import android.text.style.QuoteSpan
 import android.util.LruCache
 import android.view.View
@@ -22,6 +21,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.Keep
 import androidx.core.os.ConfigurationCompat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withContext
 import org.signal.core.util.concurrent.SignalDispatchers
 import org.signal.core.util.dp
@@ -35,28 +35,61 @@ import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import java.io.File
 import java.io.IOException
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
-import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.ScheduledFuture
+import java.util.concurrent.TimeUnit
 
 @Keep
 object LocalMessageTranslation {
-  const val CHECK_INTERVAL_MS = 15_000L
-
   private const val MODEL = "hy-mt2-cc497fe8.gguf"
-  private val worker = Executors.newSingleThreadExecutor()
+  private val worker = ScheduledThreadPoolExecutor(1) { task ->
+    Thread({
+      Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+      task.run()
+    }, "SignalTranslation")
+  }.apply { removeOnCancelPolicy = true }
+  private var unload: ScheduledFuture<*>? = null
   private val main = Handler(Looper.getMainLooper())
 
   private enum class Language(val nativeId: Int) { ENGLISH(0), SIMPLIFIED_CHINESE(1), TRADITIONAL_CHINESE(2) }
 
   private data class MessageKey(val threadId: Long, val id: Long, val source: String, val target: Language)
-  private data class Bubble(val key: MessageKey, val original: CharSequence)
+  private class Bubble(val key: MessageKey, val original: CharSequence, val container: View) : View.OnLayoutChangeListener {
+    private var tint: GradientDrawable? = null
+
+    fun highlight() {
+      if (tint != null) return
+      val overlay = GradientDrawable().apply {
+        setColor(0x4437c998)
+        cornerRadius = 14.dp.toFloat()
+        setBounds(0, 0, container.width, container.height)
+      }
+      tint = overlay
+      container.overlay.add(overlay)
+      container.addOnLayoutChangeListener(this)
+    }
+
+    override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, oldL: Int, oldT: Int, oldR: Int, oldB: Int) {
+      tint?.setBounds(0, 0, v.width, v.height)
+    }
+
+    fun restore() {
+      val overlay = tint ?: return
+      container.removeOnLayoutChangeListener(this)
+      container.overlay.remove(overlay)
+      tint = null
+    }
+  }
 
   // Main-thread state. Weak keys let recycled or discarded views be collected.
   private val bubbles = WeakHashMap<EmojiTextView, Unit>()
   private val recent = LruCache<MessageKey, String>(64)
   private val failed = LruCache<MessageKey, Unit>(64)
-  private var translating = false
-  private var nextAutomaticCheck = 0L
+  private var pendingTap: Pair<MessageKey, WeakReference<EmojiTextView>>? = null
+  private var active: MessageKey? = null
+  private var completion: CompletableDeferred<Unit>? = null
 
   val isAvailable: Boolean
     get() = BuildConfig.LOCAL_MESSAGE_TRANSLATION && Build.SUPPORTED_64_BIT_ABIS.firstOrNull() == "arm64-v8a"
@@ -77,19 +110,20 @@ object LocalMessageTranslation {
 
   private fun isEligible(record: MessageRecord): Boolean {
     val body = record.body
-    return record.isSecure && !record.isUpdate && !record.isViewOnce && !record.isRemoteDelete && record.expiresIn == 0L &&
+    return !record.isOutgoing && record.isSecure && !record.isUpdate && !record.isViewOnce && !record.isRemoteDelete && record.expiresIn == 0L &&
       body.length <= 600 && body.any { it.isLetter() } && '\uFFFC' !in body &&
       record.messageRanges?.ranges?.none { it.style == BodyRangeList.BodyRange.Style.SPOILER } != false
   }
 
   @JvmStatic
   fun clear(view: EmojiTextView) {
+    (view.getTag(R.id.local_message_translation_binding) as? Bubble)?.restore()
     bubbles.remove(view)
     view.setTag(R.id.local_message_translation_binding, null)
   }
 
   @JvmStatic
-  fun decorate(view: EmojiTextView, original: CharSequence, record: MessageRecord, enabled: Boolean): CharSequence {
+  fun decorate(view: EmojiTextView, container: View, original: CharSequence, record: MessageRecord, enabled: Boolean): CharSequence {
     clear(view)
     if (!enabled || !isAvailable || !isEligible(record) || original.isBlank() ||
       (original is Spanned && SpoilerAnnotation.getSpoilerAnnotations(original, 0, original.length).isNotEmpty())
@@ -97,88 +131,92 @@ object LocalMessageTranslation {
       return original
     }
 
-    val local = deviceLanguage()
-    val target = if (!record.isOutgoing && local != null) {
-      local
-    } else if (original.indices.any { Character.UnicodeScript.of(Character.codePointAt(original, it)) == Character.UnicodeScript.HAN }) {
-      Language.ENGLISH
-    } else {
-      Language.SIMPLIFIED_CHINESE
-    }
+    val target = deviceLanguage() ?: return original
     val key = MessageKey(record.threadId, record.id, record.body.trim(), target)
-    val bubble = Bubble(key, original)
+    val bubble = Bubble(key, original, container)
     view.setTag(R.id.local_message_translation_binding, bubble)
     bubbles[view] = Unit
-    recent.get(key)?.let { return withTranslation(view, original, it) }
-
-    val action = view.context.getString(if (target == Language.ENGLISH) R.string.local_translate_to_english else R.string.local_translate_to_chinese)
-    val display = SpannableStringBuilder(original).append('\n')
-    val start = display.length
-    display.append(action)
-    display.setSpan(object : ClickableSpan() {
-      override fun onClick(widget: View) {
-        if (widget !is EmojiTextView || !widget.isAttachedToWindow || widget.getTag(R.id.local_message_translation_binding) !== bubble) return
-        val context = widget.context.applicationContext
-        if (translating) {
-          Toast.makeText(context, R.string.local_translation_busy, Toast.LENGTH_SHORT).show()
-          return
-        }
-
-        Toast.makeText(context, R.string.local_translation_started, Toast.LENGTH_SHORT).show()
-        submit(context, key, manual = true)
-      }
-
-      override fun updateDrawState(ds: TextPaint) {
-        super.updateDrawState(ds)
-        ds.isUnderlineText = true
-      }
-    }, start, display.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    return display
+    if (key == active) bubble.highlight()
+    return recent.get(key)?.let { withTranslation(view, original, it) } ?: original
   }
 
-  /** Called by the visible conversation. Every check considers at most five database rows. */
-  suspend fun translateRecent(context: Context, threadId: Long) {
-    val target = deviceLanguage() ?: return
-    val now = SystemClock.elapsedRealtime()
-    if (translating || now < nextAutomaticCheck || context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true) return
-    nextAutomaticCheck = now + CHECK_INTERVAL_MS
+  @JvmStatic
+  fun translateTapped(view: EmojiTextView): Boolean {
+    val bubble = view.getTag(R.id.local_message_translation_binding) as? Bubble ?: return false
+    if (recent.get(bubble.key) != null) return false
+    if (active == null) {
+      submit(view.context.applicationContext, bubble.key, manual = true)
+    } else if (active != bubble.key) {
+      pendingTap = bubble.key to WeakReference(view)
+      Toast.makeText(view.context, R.string.local_translation_queued, Toast.LENGTH_SHORT).show()
+    }
+    return true
+  }
 
+  suspend fun translateRecent(context: Context, threadId: Long, visible: () -> Boolean) {
+    val target = deviceLanguage() ?: return
+    val power = context.getSystemService(PowerManager::class.java)
+    if (!visible() || power?.isPowerSaveMode == true) return
     val candidates = withContext(SignalDispatchers.IO) {
-      MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId, limit = 5, filterCollapsed = true)).use { reader ->
+      MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId, limit = 5, filterCollapsed = true, incomingOnly = true)).use { reader ->
         generateSequence(reader::getNext)
-          .filter { !it.isOutgoing && isEligible(it) }
+          .filter(::isEligible)
           .map { MessageKey(it.threadId, it.id, it.body.trim(), target) }
           .toList()
       }
     }
 
-    if (translating) return
-    val next = candidates.firstOrNull { recent.get(it) == null && failed.get(it) == null } ?: return
-    submit(context.applicationContext, next, manual = false)
+    for (key in candidates) {
+      while (active != null) completion?.await()
+      if (!visible() || power?.isPowerSaveMode == true) return
+      if (recent.get(key) == null && failed.get(key) == null) submit(context, key, manual = false).await()
+    }
   }
 
-  private fun submit(context: Context, key: MessageKey, manual: Boolean) {
-    translating = true
+  private fun submit(context: Context, key: MessageKey, manual: Boolean): CompletableDeferred<Unit> {
+    val done = CompletableDeferred<Unit>()
+    completion = done
+    active = key
+    for (view in bubbles.keys.toList()) {
+      val bubble = view.getTag(R.id.local_message_translation_binding) as? Bubble
+      if (bubble?.key == key) bubble.highlight()
+    }
     worker.execute {
+      unload?.cancel(false)
       val result = runTranslation(context, key.source, key.target)
+      unload = worker.schedule({
+        if (nativeLoaded) releaseNativeModel()
+      }, 20, TimeUnit.SECONDS)
       main.post {
-        translating = false
-        nextAutomaticCheck = SystemClock.elapsedRealtime() + CHECK_INTERVAL_MS
+        active = null
+        completion = null
         if (result == null) {
           failed.put(key, Unit)
           if (manual) Toast.makeText(context, R.string.local_translation_failed, Toast.LENGTH_SHORT).show()
         } else {
           failed.remove(key)
           recent.put(key, result)
-          for (view in bubbles.keys.toList()) {
-            val bubble = view.getTag(R.id.local_message_translation_binding) as? Bubble
-            if (bubble?.key == key) {
-              view.setTextAsync(withTranslation(view, bubble.original, result))
-            }
+        }
+        for (view in bubbles.keys.toList()) {
+          val bubble = view.getTag(R.id.local_message_translation_binding) as? Bubble
+          if (bubble?.key == key) {
+            bubble.restore()
+            if (result != null) view.setTextAsync(withTranslation(view, bubble.original, result))
           }
         }
+        val tapped = pendingTap
+        pendingTap = null
+        if (tapped != null) {
+          val view = tapped.second.get()
+          val bubble = view?.getTag(R.id.local_message_translation_binding) as? Bubble
+          if (view != null && view.isShown && view.isAttachedToWindow && bubble?.key == tapped.first) {
+            submit(context, tapped.first, manual = true)
+          }
+        }
+        done.complete(Unit)
       }
     }
+    return done
   }
 
   private fun withTranslation(view: TextView, original: CharSequence, translation: String): CharSequence {
@@ -192,7 +230,10 @@ object LocalMessageTranslation {
 
   private fun runTranslation(context: Context, source: String, target: Language): String? {
     return try {
-      System.loadLibrary("signal_translation")
+      if (!nativeLoaded) {
+        System.loadLibrary("signal_translation")
+        nativeLoaded = true
+      }
       val model = File(context.noBackupFilesDir, MODEL)
       if (!model.isFile) {
         val temp = File(context.noBackupFilesDir, "$MODEL.tmp")
@@ -219,5 +260,7 @@ object LocalMessageTranslation {
     }
   }
 
+  private var nativeLoaded = false // Accessed only on the inference worker.
+  private external fun releaseNativeModel()
   private external fun translateNative(path: String, input: ByteArray, target: Int): ByteArray?
 }

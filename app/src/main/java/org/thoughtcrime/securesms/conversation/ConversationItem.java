@@ -1267,7 +1267,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         bodyText.setMaxLines(Integer.MAX_VALUE);
       }
 
-      bodyText.setTextAsync(LocalMessageTranslation.decorate(bodyText, StringUtil.trim(styledText), messageRecord,
+      bodyText.setTextAsync(LocalMessageTranslation.decorate(bodyText, bodyBubble, StringUtil.trim(styledText), messageRecord,
                                                              messageRequestAccepted && !isMessageDetails && !isContentCondensed() &&
                                                              !hasExtraText(messageRecord) && TextUtils.isEmpty(searchQuery) &&
                                                              batchSelected.isEmpty() && !MessageRecordUtil.hasPoll(messageRecord)));
@@ -3101,6 +3101,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
     public void onClick(View v) {
       if (!shouldInterceptClicks(messageRecord) && parent != null) {
+        if (batchSelected.isEmpty() && LocalMessageTranslation.translateTapped(bodyText)) return;
         parent.onClick(v);
       } else if (messageRecord.isFailed()) {
         if (eventListener != null) {

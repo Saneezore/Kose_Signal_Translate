@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [offline-translation]
+    tags: ['v0.1.0']
 
 permissions:
   contents: read
@@ -15,12 +16,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      signal_build: ${{ steps.version.outputs.build }}
+      signal_version: ${{ steps.version.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [linked, standalone]
+    timeout-minutes: 110
     env:
       LLAMA_REVISION: 1e411d8f5a1e23525fa3265dfb4bd76265465397
       MODEL_REVISION: 3f2fe202e781633b8c0210a88e6961719e76213e
       MODEL_SHA256: cc497fe8f033b52b3b8b00a7669e9661435432f9d4cd43f7ed24400c01507a93
     steps:
+      - name: Check release signing configuration
+        env:
+          SIGNING_STORE: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: test -n "$SIGNING_STORE" && test -n "$SIGNING_PASS"
       - name: Free runner disk space
         run: |
           # These preinstalled tools are unrelated to the Android build.
@@ -30,6 +43,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Read upstream Signal build
+        id: version
+        run: |
+          python3 - <<'PYVERSION' >> "$GITHUB_OUTPUT"
+          import pathlib, re
+          gradle = pathlib.Path("app/build.gradle.kts").read_text()
+          print("build=" + re.search(r"^val canonicalVersionCode = (\d+)$", gradle, re.M)[1])
+          print("version=" + re.search(r'^val canonicalVersionName = "([^"]+)"$', gradle, re.M)[1])
+          PYVERSION
       - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
         with:
           distribution: temurin
@@ -79,7 +101,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release -DLLAMA_SOURCE_DIR="$work/llama.cpp"
           "$cmake" --build "$work/native" --target signal_translation --parallel 4
           install -D "$work/native/libsignal_translation.so" "$work/jniLibs/arm64-v8a/libsignal_translation.so"
-      - name: Assemble FOSS test APK
+      - name: Assemble FOSS release APK
         run: |
           free -h
           df -h "$RUNNER_TEMP"
@@ -88,11 +110,15 @@ jobs:
           sudo chmod 600 "$swap_file"
           sudo mkswap "$swap_file"
           sudo swapon "$swap_file"
-          ./gradlew :Signal-Android:assembleWebsiteFossProdDebug -PlocalMessageTranslation=true \
+          ./gradlew :Signal-Android:assembleWebsiteFossProdRelease -PlocalMessageTranslation=true -PtranslationMode=${{ matrix.mode }} \
             --no-daemon --max-workers=2 \
             '-Dorg.gradle.jvmargs=-Xmx4g -Xms256m -XX:MaxMetaspaceSize=1g' \
             '-Pkotlin.daemon.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m'
-      - name: Verify APK contents and signature
+      - name: Sign and verify release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          MODE: ${{ matrix.mode }}
         run: |
           apk="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
           test -n "$apk"
@@ -100,14 +126,45 @@ jobs:
           staged="$(sha256sum app/build/offline-translation/assets/translation/hy-mt2-cc497fe8.gguf | cut -d ' ' -f 1)"
           test "$packaged" = "$staged"
           unzip -l "$apk" lib/arm64-v8a/libsignal_translation.so
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
-          app_id="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump packagename "$apk")"
-          test "$app_id" = org.thoughtcrime.securesms.translation
           mkdir -p artifacts
-          cp "$apk" artifacts/signal-foss-translation-arm64.apk
+          output="artifacts/signal-translate-$MODE-arm64.apk"
+          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          umask 077
+          store="$RUNNER_TEMP/translate.keystore"
+          trap 'rm -f "$store"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$store"
+          "$signer" sign --ks "$store" --ks-pass env:KEYSTORE_PASS --out "$output" "$apk"
+          "$signer" verify --print-certs "$output"
+          app_id="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump packagename "$apk")"
+          expected=org.thoughtcrime.securesms.translation
+          if [[ "$MODE" == standalone ]]; then expected+=.standalone; fi
+          test "$app_id" = "$expected"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: signal-foss-translation-arm64
-          path: artifacts/signal-foss-translation-arm64.apk
+          name: signal-translate-${{ matrix.mode }}-arm64
+          path: artifacts/signal-translate-${{ matrix.mode }}-arm64.apk
           compression-level: 0
           if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/tags/v0.1.0'
+    needs: build
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BUILD: ${{ needs.build.outputs.signal_build }}
+      SIGNAL_VERSION: ${{ needs.build.outputs.signal_version }}
+    steps:
+      - name: Extract and publish both APKs
+        run: |
+          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --dir packages
+          linked=packages/signal-translate-linked-arm64/signal-translate-linked-arm64.apk
+          standalone=packages/signal-translate-standalone-arm64/signal-translate-standalone-arm64.apk
+          test -s "$linked" && test -s "$standalone"
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME (Build $BUILD)" \
+            --notes "Based on Signal $SIGNAL_VERSION. Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone." \
+            "$linked" "$standalone"

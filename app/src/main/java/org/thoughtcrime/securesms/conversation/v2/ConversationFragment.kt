@@ -1117,6 +1117,8 @@ class ConversationFragment :
     }
   }
 
+  private val translationRequestAccepted = MutableStateFlow(false)
+
   private fun isLandscape(): Boolean {
     return resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
   }
@@ -1130,11 +1132,14 @@ class ConversationFragment :
       val context = requireContext().applicationContext
       viewLifecycleOwner.lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-          while (true) {
-            delay(LocalMessageTranslation.CHECK_INTERVAL_MS)
+          combine(translationRequestAccepted, viewModel.lastInsertedMessage) { accepted, id -> accepted to id }.collectLatest { (accepted, _) ->
+            if (!accepted) return@collectLatest
+            delay(600)
             val threadId = viewModel.threadId
-            if (threadId > 0 && isDisplayedByHost() && !viewModel.hasMessageRequestState) {
-              LocalMessageTranslation.translateRecent(context, threadId)
+            if (threadId > 0) {
+              LocalMessageTranslation.translateRecent(context, threadId) {
+                viewModel.threadId == threadId && isDisplayedByHost() && !viewModel.hasMessageRequestState
+              }
             }
           }
         }
@@ -2271,6 +2276,7 @@ class ConversationFragment :
 
   @MainThread
   private fun updateMessageRequestAcceptedState(isMessageRequestAccepted: Boolean) {
+    translationRequestAccepted.value = isMessageRequestAccepted
     adapter.setMessageRequestIsAccepted(isMessageRequestAccepted)
   }
 

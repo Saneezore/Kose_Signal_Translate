@@ -18,16 +18,22 @@ std::vector<llama_token> tokenize(const llama_vocab * vocab, const std::string &
     return tokens;
 }
 
-std::string translate(const char * path, const std::string & body, int target) {
-    // Keep runtime diagnostics out of Android logs.
-    llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
-    llama_backend_init();
+// All JNI calls run on the same serial executor.
+std::unique_ptr<llama_model, decltype(&llama_model_free)> model(nullptr, llama_model_free);
 
-    auto model_params = llama_model_default_params();
-    model_params.n_gpu_layers = 0;
-    const std::unique_ptr<llama_model, decltype(&llama_model_free)> model(
-        llama_model_load_from_file(path, model_params), llama_model_free);
-    if (!model) return {};
+std::string translate(const char * path, const std::string & body, int target) {
+    if (!model) {
+        static const bool initialized = [] {
+            llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
+            llama_backend_init();
+            return true;
+        }();
+        (void) initialized;
+        auto model_params = llama_model_default_params();
+        model_params.n_gpu_layers = 0;
+        model.reset(llama_model_load_from_file(path, model_params));
+        if (!model) return {};
+    }
 
     const llama_vocab * vocab = llama_model_get_vocab(model.get());
     const std::string instruction = target == 0
@@ -47,8 +53,8 @@ std::string translate(const char * path, const std::string & body, int target) {
     params.n_ctx = context_size;
     params.n_batch = context_size;
     params.n_ubatch = 128;
-    params.n_threads = 2;
-    params.n_threads_batch = 2;
+    params.n_threads = 1;
+    params.n_threads_batch = 1;
     const std::unique_ptr<llama_context, decltype(&llama_free)> context(
         llama_init_from_model(model.get(), params), llama_free);
     if (!context || llama_decode(context.get(), llama_batch_get_one(tokens.data(), tokens.size())) != 0) return {};
@@ -96,4 +102,9 @@ Java_org_thoughtcrime_securesms_translation_LocalMessageTranslation_translateNat
     jbyteArray output = env->NewByteArray(result.size());
     if (output) env->SetByteArrayRegion(output, 0, result.size(), reinterpret_cast<const jbyte *>(result.data()));
     return output;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_org_thoughtcrime_securesms_translation_LocalMessageTranslation_releaseNativeModel(JNIEnv *, jobject) {
+    model.reset();
 }

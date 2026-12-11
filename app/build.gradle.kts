@@ -34,6 +34,9 @@ val staticIps = Properties().apply { file("static-ips.properties").reader().use 
 staticIps.stringPropertyNames().forEach { rootProject.extra[it] = staticIps.getProperty(it) }
 
 val canonicalVersionCode = 1786
+val translationMode = providers.gradleProperty("translationMode").getOrElse("linked")
+require(translationMode in setOf("linked", "standalone")) { "Unsupported translationMode" }
+
 val canonicalVersionName = "8.37.3"
 val currentHotfixVersion = 0
 val maxHotfixVersions = 100
@@ -264,6 +267,7 @@ android {
   }
 
   defaultConfig {
+    manifestPlaceholders["signalAppIcon"] = "@mipmap/ic_launcher"
     manifestPlaceholders["signalAppLabel"] = "@string/app_name"
     if (currentHotfixVersion >= maxHotfixVersions) {
       throw AssertionError("Hotfix version offset is too large!")
@@ -498,6 +502,7 @@ android {
     }
 
     create("gms") {
+      buildConfigField("boolean", "TRANSLATION_LINKED_ONLY", "false")
       buildConfigField("boolean", "LOCAL_MESSAGE_TRANSLATION", "false")
       dimension = "gms"
       isDefault = true
@@ -506,9 +511,12 @@ android {
 
     create("foss") {
       buildConfigField("boolean", "LOCAL_MESSAGE_TRANSLATION", localMessageTranslation.toString())
+      val linked = translationMode == "linked"
+      buildConfigField("boolean", "TRANSLATION_LINKED_ONLY", (localMessageTranslation && linked).toString())
       if (localMessageTranslation) {
-        applicationIdSuffix = ".translation"
-        manifestPlaceholders["signalAppLabel"] = "@string/local_translation_app_name"
+        applicationIdSuffix = if (linked) ".translation" else ".translation.standalone"
+        manifestPlaceholders["signalAppIcon"] = "@drawable/ic_signal_translate"
+        manifestPlaceholders["signalAppLabel"] = if (linked) "@string/local_translation_linked" else "@string/local_translation_standalone"
       }
       dimension = "gms"
       buildConfigField("boolean", "USE_OSM", "true")

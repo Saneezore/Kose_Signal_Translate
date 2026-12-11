@@ -19,7 +19,7 @@ object RegistrationIntents {
 
   @JvmStatic
   fun newIntentForNewRegistration(context: Context): Intent {
-    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+    if (BuildConfig.TRANSLATION_LINKED_ONLY) {
       return newIntentForReLinkDevice(context)
     }
     return RegistrationActivity.createIntent(context, nextIntent = MainActivity.clearTop(context))
@@ -27,7 +27,7 @@ object RegistrationIntents {
 
   @JvmStatic
   fun newIntentForReRegistration(context: Context): Intent {
-    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+    if (BuildConfig.TRANSLATION_LINKED_ONLY) {
       return newIntentForReLinkDevice(context)
     }
     return RegistrationActivity.createIntent(context, nextIntent = MainActivity.clearTop(context), startFresh = true)
