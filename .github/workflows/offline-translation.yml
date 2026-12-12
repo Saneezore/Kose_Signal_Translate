@@ -166,6 +166,12 @@ jobs:
             mv "$source" "$target"
             assets+=("$target")
           done
+          # Keep the existing release and its notes when rebuilding a published tag.
+          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null; then
+            gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
+            exit 0
+          fi
+
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
             --title "$GITHUB_REF_NAME (Build $SIGNAL_VERSION)" \
             --notes "Based on Signal $SIGNAL_VERSION. Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone." \
