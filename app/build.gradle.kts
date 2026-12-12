@@ -38,7 +38,7 @@ val translationMode = providers.gradleProperty("translationMode").getOrElse("lin
 require(translationMode in setOf("linked", "standalone")) { "Unsupported translationMode" }
 
 val canonicalVersionName = "8.37.3"
-val currentHotfixVersion = if (localMessageTranslation) 2 else 0
+val currentHotfixVersion = if (localMessageTranslation) 3 else 0
 val maxHotfixVersions = 100
 
 // We don't want versions to ever end in 0 so that they don't conflict with nightly versions
