@@ -1132,7 +1132,7 @@ class ConversationFragment :
       val context = requireContext().applicationContext
       viewLifecycleOwner.lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-          combine(translationRequestAccepted, viewModel.lastInsertedMessage) { accepted, id -> accepted to id }.collectLatest { (accepted, _) ->
+          combine(translationRequestAccepted, viewModel.conversationRevision) { accepted, _ -> accepted }.collectLatest { accepted ->
             if (!accepted) return@collectLatest
             delay(600)
             val threadId = viewModel.threadId

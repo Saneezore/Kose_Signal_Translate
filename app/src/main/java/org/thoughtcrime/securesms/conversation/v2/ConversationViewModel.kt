@@ -190,8 +190,8 @@ class ConversationViewModel(
   private val _inputReadyState: Observable<InputReadyState>
   val inputReadyState: Observable<InputReadyState>
 
-  private val _lastInsertedMessage = MutableStateFlow(0L)
-  val lastInsertedMessage: StateFlow<Long> = _lastInsertedMessage
+  private val _conversationRevision = MutableStateFlow(0L)
+  val conversationRevision: StateFlow<Long> = _conversationRevision
 
   private val hasMessageRequestStateSubject: BehaviorSubject<MessageRequestState> = BehaviorSubject.createDefault(MessageRequestState())
   val hasMessageRequestState: Boolean
@@ -274,10 +274,10 @@ class ConversationViewModel(
           controller.onDataItemChanged(ConversationElementKey.forMessage(it.id))
         }
         val messageInsertObserver = DatabaseObserver.MessageObserver {
-          _lastInsertedMessage.value = it.id
           controller.onDataItemInserted(ConversationElementKey.forMessage(it.id), 0)
         }
         val conversationObserver = DatabaseObserver.Observer {
+          _conversationRevision.update { it + 1 }
           controller.onDataInvalidated()
           getPinnedMessages()
         }
