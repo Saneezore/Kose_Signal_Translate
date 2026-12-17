@@ -16,7 +16,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create draft for release builds
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft \
+              --title "$GITHUB_REF_NAME" --notes ""
+          fi
+
   build:
+    needs: prepare-release
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     outputs:
       signal_version: ${{ steps.version.outputs.version }}
@@ -143,7 +161,22 @@ jobs:
           expected=org.thoughtcrime.securesms.translation
           if [[ "$MODE" == standalone ]]; then expected+=.standalone; fi
           test "$app_id" = "$expected"
+      - name: Attach signed APK to release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ matrix.mode }}
+          SIGNAL_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          version="${GITHUB_REF_NAME%-build-*}"
+          if [[ "$version" != "$GITHUB_REF_NAME" ]]; then
+            test "$GITHUB_REF_NAME" = "$version-build-$SIGNAL_VERSION"
+          fi
+          apk="artifacts/signal-translate-$MODE-$version-build-$SIGNAL_VERSION-arm64.apk"
+          mv "artifacts/signal-translate-$MODE-arm64.apk" "$apk"
+          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber "$apk"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: signal-translate-${{ matrix.mode }}-arm64
           path: artifacts/signal-translate-${{ matrix.mode }}-arm64.apk
@@ -155,40 +188,28 @@ jobs:
     needs: build
     permissions:
       contents: write
-      actions: read
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       SIGNAL_VERSION: ${{ needs.build.outputs.signal_version }}
     steps:
-      - name: Extract and publish both APKs
+      - name: Verify both release assets and publish
         run: |
-          gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --dir packages
           test -n "$SIGNAL_VERSION"
           version="${GITHUB_REF_NAME%-build-*}"
           notes="Based on Signal $SIGNAL_VERSION. Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone."
           if [[ "$version" != "$GITHUB_REF_NAME" ]]; then
-            test "$GITHUB_REF_NAME" = "$version-build-$SIGNAL_VERSION"
             notes="- Merged upstream Signal-FOSS $SIGNAL_VERSION"
           fi
 
-          assets=()
+          assets="$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state == "uploaded" and .size > 0) | .name')"
           for mode in linked standalone; do
-            source="packages/signal-translate-$mode-arm64/signal-translate-$mode-arm64.apk"
-            target="packages/signal-translate-$mode-$version-build-$SIGNAL_VERSION-arm64.apk"
-            test -s "$source"
-            mv "$source" "$target"
-            assets+=("$target")
+            grep -Fxq "signal-translate-$mode-$version-build-$SIGNAL_VERSION-arm64.apk" <<< "$assets"
           done
-          title="$version (Build $SIGNAL_VERSION)"
-          # Keep the existing release and its notes when rebuilding a published tag.
-          if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null; then
-            gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
-            gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "$title"
-            exit 0
-          fi
 
-          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
-            --title "$title" \
-            --notes "$notes" \
-            "${assets[@]}"
+          draft="$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
+          args=(--title "$version (Build $SIGNAL_VERSION)")
+          if [[ "$draft" == true ]]; then
+            args+=(--notes "$notes" --draft=false)
+          fi
+          gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${args[@]}"
