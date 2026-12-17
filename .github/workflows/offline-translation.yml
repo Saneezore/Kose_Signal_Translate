@@ -4,7 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-build-[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: read
@@ -158,15 +160,22 @@ jobs:
         run: |
           gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" --dir packages
           test -n "$SIGNAL_VERSION"
+          version="${GITHUB_REF_NAME%-build-*}"
+          notes="Based on Signal $SIGNAL_VERSION. Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone."
+          if [[ "$version" != "$GITHUB_REF_NAME" ]]; then
+            test "$GITHUB_REF_NAME" = "$version-build-$SIGNAL_VERSION"
+            notes="- Merged upstream Signal-FOSS $SIGNAL_VERSION"
+          fi
+
           assets=()
           for mode in linked standalone; do
             source="packages/signal-translate-$mode-arm64/signal-translate-$mode-arm64.apk"
-            target="packages/signal-translate-$mode-$GITHUB_REF_NAME-build-$SIGNAL_VERSION-arm64.apk"
+            target="packages/signal-translate-$mode-$version-build-$SIGNAL_VERSION-arm64.apk"
             test -s "$source"
             mv "$source" "$target"
             assets+=("$target")
           done
-          title="$GITHUB_REF_NAME (Build $SIGNAL_VERSION)"
+          title="$version (Build $SIGNAL_VERSION)"
           # Keep the existing release and its notes when rebuilding a published tag.
           if gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null; then
             gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
@@ -176,5 +185,5 @@ jobs:
 
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
             --title "$title" \
-            --notes "Based on Signal $SIGNAL_VERSION. Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone." \
+            --notes "$notes" \
             "${assets[@]}"
