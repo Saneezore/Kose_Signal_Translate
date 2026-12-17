@@ -39,7 +39,8 @@ jobs:
         run: |
           # These preinstalled tools are unrelated to the Android build.
           sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /usr/local/share/boost \
-            /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/system-images
+            /opt/hostedtoolcache/CodeQL /usr/local/lib/android/sdk/system-images \
+            /usr/local/lib/android/sdk/ndk /usr/local/lib/android/sdk/platforms
           df -h "$RUNNER_TEMP"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -59,7 +60,7 @@ jobs:
       - uses: gradle/actions/wrapper-validation@3f131e8634966bd73d06cc69884922b02e6faf92
       - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
         with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-disabled: true
       - name: Install Android SDK components
         run: |
           sdk="${ANDROID_HOME:-$RUNNER_TEMP/android-sdk}"
@@ -121,6 +122,10 @@ jobs:
         run: |
           apk="$(find app/build/outputs/apk -type f -name '*.apk' -print -quit)"
           test -n "$apk"
+          sudo swapoff "$RUNNER_TEMP/signal-gradle.swap"
+          sudo rm -f "$RUNNER_TEMP/signal-gradle.swap"
+          rm -rf app/build/intermediates
+          df -h "$RUNNER_TEMP"
           packaged="$(unzip -p "$apk" assets/translation/hy-mt3-bae6e591.gguf | sha256sum | cut -d ' ' -f 1)"
           staged="$(sha256sum app/build/offline-translation/assets/translation/hy-mt3-bae6e591.gguf | cut -d ' ' -f 1)"
           test "$packaged" = "$staged"
