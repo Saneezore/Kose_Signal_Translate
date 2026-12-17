@@ -268,7 +268,6 @@ android {
 
   defaultConfig {
     manifestPlaceholders["signalAppIcon"] = "@mipmap/ic_launcher"
-    manifestPlaceholders["signalAppLabel"] = "@string/app_name"
     if (currentHotfixVersion >= maxHotfixVersions) {
       throw AssertionError("Hotfix version offset is too large!")
     }
@@ -516,7 +515,6 @@ android {
       if (localMessageTranslation) {
         applicationIdSuffix = if (linked) ".translation" else ".translation.standalone"
         manifestPlaceholders["signalAppIcon"] = "@drawable/ic_signal_translate"
-        manifestPlaceholders["signalAppLabel"] = if (linked) "@string/local_translation_linked" else "@string/local_translation_standalone"
       }
       dimension = "gms"
       buildConfigField("boolean", "USE_OSM", "true")
