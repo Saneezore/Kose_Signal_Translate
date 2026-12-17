@@ -177,6 +177,7 @@ public final class JobManagerFactories {
       put(CheckRestoreMediaLeftJob.KEY,                new CheckRestoreMediaLeftJob.Factory());
       put(CheckServiceReachabilityJob.KEY,             new CheckServiceReachabilityJob.Factory());
       put(CleanPreKeysJob.KEY,                         new CleanPreKeysJob.Factory());
+      put(ContactDeleteJob.KEY,                        new ContactDeleteJob.Factory());
       put(ConversationShortcutRankingUpdateJob.KEY,    new ConversationShortcutRankingUpdateJob.Factory());
       put(ConversationShortcutUpdateJob.KEY,           new ConversationShortcutUpdateJob.Factory());
       put(CopyAttachmentToArchiveJob.KEY,              new CopyAttachmentToArchiveJob.Factory());
@@ -184,6 +185,8 @@ public final class JobManagerFactories {
       put(DeleteAbandonedAttachmentsJob.KEY,           new DeleteAbandonedAttachmentsJob.Factory());
       put(DeprecatedNotificationJob.KEY,               new DeprecatedNotificationJob.Factory());
       put(DeviceNameChangeJob.KEY,                     new DeviceNameChangeJob.Factory());
+      put(DeleteGroupDataAfterSendJob.KEY,             new DeleteGroupDataAfterSendJob.Factory());
+      put(DeleteThreadMessagesJob.KEY,                 new DeleteThreadMessagesJob.Factory());
       put(DirectoryRefreshJob.KEY,                     new DirectoryRefreshJob.Factory());
       put(DownloadLatestEmojiDataJob.KEY,              new DownloadLatestEmojiDataJob.Factory());
       put(E164FormattingJob.KEY,                       new E164FormattingJob.Factory());
@@ -200,6 +203,7 @@ public final class JobManagerFactories {
       put(GroupDeletedBackfillWorkerJob.KEY,           new GroupDeletedBackfillWorkerJob.Factory());
       put(GroupRingCleanupJob.KEY,                     new GroupRingCleanupJob.Factory());
       put(GroupV2UpdateSelfProfileKeyJob.KEY,          new GroupV2UpdateSelfProfileKeyJob.Factory());
+      put(IdentityCheckJob.KEY,                        new IdentityCheckJob.Factory());
       put(InAppPaymentAuthCheckJob.KEY,                new InAppPaymentAuthCheckJob.Factory());
       put(InAppPaymentGiftSendJob.KEY,                 new InAppPaymentGiftSendJob.Factory());
       put(InAppPaymentKeepAliveJob.KEY,                new InAppPaymentKeepAliveJob.Factory());
@@ -230,6 +234,7 @@ public final class JobManagerFactories {
       put(MultiDeviceConfigurationUpdateJob.KEY,       new MultiDeviceConfigurationUpdateJob.Factory());
       put(MultiDeviceContactSyncJob.KEY,               new MultiDeviceContactSyncJob.Factory());
       put(MultiDeviceContactUpdateJob.KEY,             new MultiDeviceContactUpdateJob.Factory());
+      put(MultiDeviceDeleteContactSyncJob.KEY,         new MultiDeviceDeleteContactSyncJob.Factory());
       put(MultiDeviceDeleteSyncJob.KEY,                new MultiDeviceDeleteSyncJob.Factory());
       put(MultiDeviceKeysUpdateJob.KEY,                new MultiDeviceKeysUpdateJob.Factory());
       put(MultiDeviceMessageRequestResponseJob.KEY,    new MultiDeviceMessageRequestResponseJob.Factory());
@@ -258,6 +263,7 @@ public final class JobManagerFactories {
       put(PreKeysSyncJob.KEY,                          new PreKeysSyncJob.Factory());
       put(ProfileKeySendJob.KEY,                       new ProfileKeySendJob.Factory());
       put(ProfileUploadJob.KEY,                        new ProfileUploadJob.Factory());
+      put(ProfileUploadJobV2.KEY,                      new ProfileUploadJobV2.Factory());
       put(PushDistributionListSendJob.KEY,             new PushDistributionListSendJob.Factory());
       put(PushGroupSendJob.KEY,                        new PushGroupSendJob.Factory());
       put(PushGroupSilentUpdateSendJob.KEY,            new PushGroupSilentUpdateSendJob.Factory());
@@ -289,8 +295,10 @@ public final class JobManagerFactories {
       put(RestoreLocalAttachmentJob.KEY,               new RestoreLocalAttachmentJob.Factory());
       put(RestoreNotificationsJob.KEY,                 new RestoreNotificationsJob.Factory());
       put(RestoreOptimizedMediaJob.KEY,                new RestoreOptimizedMediaJob.Factory());
+      put(RetrieveCapabilitiesJob.KEY,                 new RetrieveCapabilitiesJob.Factory());
       put(RetrieveProfileAvatarJob.KEY,                new RetrieveProfileAvatarJob.Factory());
       put(RetrieveProfileJob.KEY,                      new RetrieveProfileJob.Factory());
+      put(RetrieveProfileJobV2.KEY,                    new RetrieveProfileJobV2.Factory());
       put(RetrieveRemoteAnnouncementsJob.KEY,          new RetrieveRemoteAnnouncementsJob.Factory());
       put(RotateCertificateJob.KEY,                    new RotateCertificateJob.Factory());
       put(RotateProfileKeyJob.KEY,                     new RotateProfileKeyJob.Factory());
