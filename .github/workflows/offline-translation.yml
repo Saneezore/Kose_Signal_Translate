@@ -20,16 +20,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      release_id: ${{ steps.draft.outputs.release_id }}
     steps:
       - name: Create draft for release builds
+        id: draft
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag --draft \
-              --title "$GITHUB_REF_NAME" --notes ""
+          release_id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.tag_name == "'"$GITHUB_REF_NAME"'") | .id')"
+          if [[ -z "$release_id" ]]; then
+            release_id="$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$GITHUB_REF_NAME" -f name="$GITHUB_REF_NAME" -F draft=true --jq .id)"
           fi
+          [[ "$release_id" =~ ^[0-9]+$ ]]
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
 
   build:
     needs: prepare-release
@@ -165,6 +172,7 @@ jobs:
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ needs.prepare-release.outputs.release_id }}
           MODE: ${{ matrix.mode }}
           SIGNAL_VERSION: ${{ steps.version.outputs.version }}
         run: |
@@ -174,7 +182,15 @@ jobs:
           fi
           apk="artifacts/signal-translate-$MODE-$version-build-$SIGNAL_VERSION-arm64.apk"
           mv "artifacts/signal-translate-$MODE-arm64.apk" "$apk"
-          gh release upload "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --clobber "$apk"
+          release="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          name="${apk##*/}"
+          existing="$(gh api --paginate "$release/assets" --jq '.[] | select(.name == "'"$name"'") | .id')"
+          if [[ -n "$existing" ]]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$existing"
+          fi
+          upload_url="$(gh api "$release" --jq .upload_url)"
+          gh api --method POST "${upload_url%%\{*}?name=$name" \
+            -H 'Content-Type: application/vnd.android.package-archive' --input "$apk" --jq .name
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: github.event_name == 'workflow_dispatch'
         with:
@@ -185,13 +201,14 @@ jobs:
 
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: build
+    needs: [prepare-release, build]
     permissions:
       contents: write
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       SIGNAL_VERSION: ${{ needs.build.outputs.signal_version }}
+      RELEASE_ID: ${{ needs.prepare-release.outputs.release_id }}
     steps:
       - name: Verify both release assets and publish
         run: |
@@ -202,14 +219,14 @@ jobs:
             notes="- Merged upstream Signal-FOSS $SIGNAL_VERSION"
           fi
 
-          assets="$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | select(.state == "uploaded" and .size > 0) | .name')"
+          release="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
+          assets="$(gh api --paginate "$release/assets" --jq '.[] | select(.state == "uploaded" and .size > 0) | .name')"
           for mode in linked standalone; do
             grep -Fxq "signal-translate-$mode-$version-build-$SIGNAL_VERSION-arm64.apk" <<< "$assets"
           done
 
-          draft="$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)"
-          args=(--title "$version (Build $SIGNAL_VERSION)")
-          if [[ "$draft" == true ]]; then
-            args+=(--notes "$notes" --draft=false)
+          args=(-f "name=$version (Build $SIGNAL_VERSION)" -F draft=false)
+          if [[ -z "$(gh api "$release" --jq '.body // ""')" ]]; then
+            args+=(-f "body=$notes")
           fi
-          gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" "${args[@]}"
+          gh api --method PATCH "$release" "${args[@]}" --jq .html_url
