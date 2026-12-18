@@ -37,7 +37,7 @@ require(translationMode in setOf("linked", "standalone")) { "Unsupported transla
 
 val canonicalVersionCode = 1797
 val canonicalVersionName = "8.39.5"
-val currentHotfixVersion = if (localMessageTranslation) 4 else 0
+val currentHotfixVersion = if (localMessageTranslation) 5 else 0
 val maxHotfixVersions = 100
 
 // We don't want versions to ever end in 0 so that they don't conflict with nightly versions
