@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Выберыце мову суразмоўцы</string>
+    <string name="local_translation_language">Мова перакладу</string>
+    <string name="local_translation_more">Паказаць больш</string>
+    <string name="local_translation_auto">Перакладаць аўтаматычна</string>
+</resources>

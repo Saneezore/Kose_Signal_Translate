@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">აირჩიეთ თანამოსაუბრის ენა</string>
+    <string name="local_translation_language">თარგმანის ენა</string>
+    <string name="local_translation_more">მეტის ჩვენება</string>
+    <string name="local_translation_auto">ავტომატური თარგმანი</string>
+</resources>

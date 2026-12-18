@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Маектештин тилин тандаңыз</string>
+    <string name="local_translation_language">Котормо тили</string>
+    <string name="local_translation_more">Көбүрөөк көрсөтүү</string>
+    <string name="local_translation_auto">Автоматтык которуу</string>
+</resources>

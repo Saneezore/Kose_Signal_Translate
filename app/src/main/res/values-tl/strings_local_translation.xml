@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Piliin ang wika nila</string>
+    <string name="local_translation_language">Wika ng pagsasalin</string>
+    <string name="local_translation_more">Ipakita pa</string>
+    <string name="local_translation_auto">Awtomatikong isalin</string>
+</resources>

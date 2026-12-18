@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Chagua lugha yao</string>
+    <string name="local_translation_language">Lugha ya tafsiri</string>
+    <string name="local_translation_more">Onyesha zaidi</string>
+    <string name="local_translation_auto">Tafsiri kiotomatiki</string>
+</resources>

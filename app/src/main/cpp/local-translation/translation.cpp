@@ -20,7 +20,7 @@ std::vector<llama_token> tokenize(const llama_vocab * vocab, const std::string &
 // All JNI calls run on the same serial executor.
 std::unique_ptr<llama_model, decltype(&llama_model_free)> model(nullptr, llama_model_free);
 
-std::string translate(const char * path, const std::string & body, int target) {
+std::string translate(const char * path, const std::string & body, const std::string & instruction) {
     if (!model) {
         static const bool initialized = [] {
             llama_log_set([](ggml_log_level, const char *, void *) {}, nullptr);
@@ -35,12 +35,7 @@ std::string translate(const char * path, const std::string & body, int target) {
     }
 
     const llama_vocab * vocab = llama_model_get_vocab(model.get());
-    const std::string instruction = target == 0
-        ? "将以下文本翻译成英语，只输出译文，不要额外解释：\n\n"
-        : target == 2
-            ? "Translate the following text into Traditional Chinese. Output only the translation.\n\n"
-            : "Translate the following text into Simplified Chinese. Output only the translation.\n\n";
-    auto tokens = tokenize(vocab, "<｜hy_begin▁of▁sentence｜><｜hy_User｜>" + instruction, true);
+    auto tokens = tokenize(vocab, "<｜hy_begin▁of▁sentence｜><｜hy_User｜>" + instruction + "\n\n", true);
     const auto source = tokenize(vocab, body, false);
     const auto suffix = tokenize(vocab, "<｜hy_Assistant｜>", true);
     if (tokens.empty() || source.empty() || suffix.empty()) return {};
@@ -83,18 +78,25 @@ std::string translate(const char * path, const std::string & body, int target) {
 
 extern "C" JNIEXPORT jbyteArray JNICALL
 Java_org_thoughtcrime_securesms_translation_LocalMessageTranslation_translateNative(
-    JNIEnv * env, jobject, jstring model_path, jbyteArray input, jint target) {
+    JNIEnv * env, jobject, jstring model_path, jbyteArray input, jstring instruction) {
     const char * path = env->GetStringUTFChars(model_path, nullptr);
     if (!path) return nullptr;
+
+    const char * prompt = env->GetStringUTFChars(instruction, nullptr);
+    if (!prompt) {
+        env->ReleaseStringUTFChars(model_path, path);
+        return nullptr;
+    }
 
     std::string result;
     try {
         std::string body(env->GetArrayLength(input), '\0');
         env->GetByteArrayRegion(input, 0, body.size(), reinterpret_cast<jbyte *>(body.data()));
-        if (!env->ExceptionCheck()) result = translate(path, body, target);
+        if (!env->ExceptionCheck()) result = translate(path, body, prompt);
     } catch (const std::exception &) {
         // Signal the failure without exposing message text in error output.
     }
+    env->ReleaseStringUTFChars(instruction, prompt);
     env->ReleaseStringUTFChars(model_path, path);
     if (result.empty() || env->ExceptionCheck()) return nullptr;
 

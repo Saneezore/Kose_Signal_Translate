@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Pilih bahasa mereka</string>
+    <string name="local_translation_language">Bahasa terjemahan</string>
+    <string name="local_translation_more">Tunjukkan lagi</string>
+    <string name="local_translation_auto">Terjemah secara automatik</string>
+</resources>

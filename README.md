@@ -2,7 +2,7 @@
   <img src=".github/signal-translate.svg" width="80" height="80" alt="Signal Translate logo">
 </p>
 
-Signal but with local LLM language translation. Currently assumes Simp CH ↔ Eng conversation, with potential support for all of Tencent Hy-MT3-1.8B’s supported languages.
+Signal but with local LLM language translation. Choose their language per chat from the 102 languages supported by Tencent Hy-MT3-1.8B. Incoming messages translate on-device into your phone’s language. Tap a message to translate it, hide the translation, or show it again.
 
 Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.
 

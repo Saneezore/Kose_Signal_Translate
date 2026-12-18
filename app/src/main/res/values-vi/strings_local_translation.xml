@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Chọn ngôn ngữ của họ</string>
+    <string name="local_translation_language">Ngôn ngữ dịch</string>
+    <string name="local_translation_more">Hiện thêm</string>
+    <string name="local_translation_auto">Tự động dịch</string>
+</resources>

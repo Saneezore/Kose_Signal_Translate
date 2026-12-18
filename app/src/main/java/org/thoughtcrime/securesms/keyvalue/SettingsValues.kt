@@ -33,6 +33,20 @@ import org.signal.appsettings.R as AppSettingsR
 @Suppress("DEPRECATION")
 class SettingsValues internal constructor(store: KeyValueStore, private val context: Context) : SignalStoreValues(store) {
 
+  fun translationLanguage(threadId: Long): String? = getString("translation.source.$threadId", null)
+
+  fun setTranslationLanguage(threadId: Long, tag: String?) {
+    val key = "translation.source.$threadId"
+    if (tag == null) remove(key) else putString(key, tag)
+  }
+
+  fun autoTranslate(threadId: Long): Boolean = getBoolean("translation.auto.$threadId", true)
+
+  fun setAutoTranslate(threadId: Long, enabled: Boolean) {
+    val key = "translation.auto.$threadId"
+    if (enabled) remove(key) else putBoolean(key, false)
+  }
+
   companion object {
     private val TAG = Log.tag(SettingsValues::class.java)
 

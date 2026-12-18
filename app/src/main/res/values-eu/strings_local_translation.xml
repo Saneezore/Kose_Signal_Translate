@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Aukeratu solaskidearen hizkuntza</string>
+    <string name="local_translation_language">Itzulpen-hizkuntza</string>
+    <string name="local_translation_more">Erakutsi gehiago</string>
+    <string name="local_translation_auto">Itzuli automatikoki</string>
+</resources>

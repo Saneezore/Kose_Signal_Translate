@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">选择对方的语言</string>
+    <string name="local_translation_language">翻译语言</string>
+    <string name="local_translation_more">显示更多</string>
+    <string name="local_translation_auto">自动翻译</string>
+</resources>

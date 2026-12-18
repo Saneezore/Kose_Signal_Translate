@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">相手の言語を選択</string>
+    <string name="local_translation_language">翻訳言語</string>
+    <string name="local_translation_more">もっと見る</string>
+    <string name="local_translation_auto">自動翻訳</string>
+</resources>

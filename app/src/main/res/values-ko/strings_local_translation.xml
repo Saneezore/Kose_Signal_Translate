@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">상대방 언어 선택</string>
+    <string name="local_translation_language">번역 언어</string>
+    <string name="local_translation_more">더 보기</string>
+    <string name="local_translation_auto">자동 번역</string>
+</resources>

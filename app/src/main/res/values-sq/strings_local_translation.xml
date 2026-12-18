@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Zgjidhni gjuhën e bashkëbiseduesit</string>
+    <string name="local_translation_language">Gjuha e përkthimit</string>
+    <string name="local_translation_more">Shfaq më shumë</string>
+    <string name="local_translation_auto">Përkthe automatikisht</string>
+</resources>

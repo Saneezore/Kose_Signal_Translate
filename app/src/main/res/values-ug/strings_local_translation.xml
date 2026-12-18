@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">قارشى تەرەپنىڭ تىلىنى تاللاڭ</string>
+    <string name="local_translation_language">تەرجىمە تىلى</string>
+    <string name="local_translation_more">تېخىمۇ كۆپ كۆرسەت</string>
+    <string name="local_translation_auto">ئاپتوماتىك تەرجىمە</string>
+</resources>

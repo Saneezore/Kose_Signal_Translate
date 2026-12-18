@@ -382,6 +382,7 @@ import org.thoughtcrime.securesms.stickers.preview.StickerPreviewBottomSheet
 import org.thoughtcrime.securesms.stories.StoryViewerArgs
 import org.thoughtcrime.securesms.stories.viewer.StoryViewerActivity
 import org.thoughtcrime.securesms.translation.LocalMessageTranslation
+import org.thoughtcrime.securesms.translation.showTranslationPicker
 import org.thoughtcrime.securesms.util.BubbleUtil
 import org.thoughtcrime.securesms.util.CachedInflater
 import org.thoughtcrime.securesms.util.CommunicationActions
@@ -1118,6 +1119,17 @@ class ConversationFragment :
   }
 
   private val translationRequestAccepted = MutableStateFlow(false)
+  private val translationSettingsRevision = MutableStateFlow(0)
+  private var translationPicker: AlertDialog? = null
+
+  private fun openTranslationPicker() {
+    val threadId = viewModel.threadId
+    if (translationPicker?.isShowing == true || threadId <= 0) return
+    translationPicker = showTranslationPicker(requireContext(), threadId) {
+      LocalMessageTranslation.refreshLanguage(threadId)
+      translationSettingsRevision.value++
+    }
+  }
 
   private fun isLandscape(): Boolean {
     return resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -1128,15 +1140,17 @@ class ConversationFragment :
     binding.toolbar.isBackInvokedCallbackEnabled = false
     disposables.bindTo(viewLifecycleOwner)
     subscribeToEventsWhileResumed()
-    if (LocalMessageTranslation.isAvailable && !args.isIncognito) {
+    if (LocalMessageTranslation.isAvailable && !args.isIncognito && LocalMessageTranslation.deviceLanguage() != null) {
+      binding.translationLanguageBanner.setOnClickListener { openTranslationPicker() }
       val context = requireContext().applicationContext
       viewLifecycleOwner.lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-          combine(translationRequestAccepted, viewModel.conversationRevision) { accepted, _ -> accepted }.collectLatest { accepted ->
-            if (!accepted) return@collectLatest
-            delay(600)
+          combine(translationRequestAccepted, viewModel.conversationRevision, translationSettingsRevision) { accepted, _, _ -> accepted }.collectLatest { accepted ->
             val threadId = viewModel.threadId
-            if (threadId > 0) {
+            val available = accepted && threadId > 0
+            binding.translationLanguageBanner.isVisible = available && SignalStore.settings.translationLanguage(threadId) == null
+            if (available && SignalStore.settings.autoTranslate(threadId)) {
+              delay(600)
               LocalMessageTranslation.translateRecent(context, threadId) {
                 viewModel.threadId == threadId && isDisplayedByHost() && !viewModel.hasMessageRequestState
               }
@@ -1358,6 +1372,8 @@ class ConversationFragment :
   }
 
   override fun onDestroyView() {
+    translationPicker?.dismiss()
+    translationPicker = null
     viewModel.collapseAllEvents()
     // Fragment-scoped, so anything still waiting on a hide would outlive the binding.
     container.clearPendingActions()
@@ -2295,7 +2311,7 @@ class ConversationFragment :
 
   @MainThread
   private fun updateMessageRequestAcceptedState(isMessageRequestAccepted: Boolean) {
-    translationRequestAccepted.value = isMessageRequestAccepted
+    translationRequestAccepted.value = isMessageRequestAccepted && viewModel.recipientSnapshot?.isSelf == false
     adapter.setMessageRequestIsAccepted(isMessageRequestAccepted)
   }
 
@@ -5037,6 +5053,14 @@ class ConversationFragment :
     }
 
     override fun onOptionsMenuCreated(menu: Menu) {
+      if (LocalMessageTranslation.isAvailable && !args.isIncognito && viewModel.threadId > 0 &&
+        viewModel.recipientSnapshot?.isSelf == false && LocalMessageTranslation.deviceLanguage() != null
+      ) {
+        menu.add(R.string.local_translation_language).setOnMenuItemClickListener {
+          openTranslationPicker()
+          true
+        }
+      }
       searchMenuItem = menu.findItem(R.id.menu_search)
 
       val searchView: SearchView = searchMenuItem!!.actionView as SearchView

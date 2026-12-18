@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Изберете го јазикот на соговорникот</string>
+    <string name="local_translation_language">Јазик за превод</string>
+    <string name="local_translation_more">Прикажи повеќе</string>
+    <string name="local_translation_auto">Автоматски превод</string>
+</resources>

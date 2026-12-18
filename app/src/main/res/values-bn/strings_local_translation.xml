@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">তাঁর ভাষা বেছে নিন</string>
+    <string name="local_translation_language">অনুবাদের ভাষা</string>
+    <string name="local_translation_more">আরও দেখান</string>
+    <string name="local_translation_auto">স্বয়ংক্রিয় অনুবাদ</string>
+</resources>

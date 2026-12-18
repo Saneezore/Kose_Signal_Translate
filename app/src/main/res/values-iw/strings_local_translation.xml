@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">בחירת שפת איש הקשר</string>
+    <string name="local_translation_language">שפת התרגום</string>
+    <string name="local_translation_more">הצגת עוד</string>
+    <string name="local_translation_auto">תרגום אוטומטי</string>
+</resources>

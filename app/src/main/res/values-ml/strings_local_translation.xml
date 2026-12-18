@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">അവരുടെ ഭാഷ തിരഞ്ഞെടുക്കുക</string>
+    <string name="local_translation_language">വിവർത്തന ഭാഷ</string>
+    <string name="local_translation_more">കൂടുതൽ കാണിക്കുക</string>
+    <string name="local_translation_auto">സ്വയമേവ വിവർത്തനം ചെയ്യുക</string>
+</resources>

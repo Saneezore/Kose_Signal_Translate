@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Qarşı tərəfin dilini seçin</string>
+    <string name="local_translation_language">Tərcümə dili</string>
+    <string name="local_translation_more">Daha çox göstər</string>
+    <string name="local_translation_auto">Avtomatik tərcümə</string>
+</resources>

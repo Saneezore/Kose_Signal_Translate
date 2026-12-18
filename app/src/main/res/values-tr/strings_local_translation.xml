@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Karşı tarafın dilini seçin</string>
+    <string name="local_translation_language">Çeviri dili</string>
+    <string name="local_translation_more">Daha fazla göster</string>
+    <string name="local_translation_auto">Otomatik çevir</string>
+</resources>

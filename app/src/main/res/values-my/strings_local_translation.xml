@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">သူတို့၏ ဘာသာစကားကို ရွေးပါ</string>
+    <string name="local_translation_language">ဘာသာပြန်မည့် ဘာသာစကား</string>
+    <string name="local_translation_more">နောက်ထပ်ပြရန်</string>
+    <string name="local_translation_auto">အလိုအလျောက် ဘာသာပြန်ရန်</string>
+</resources>

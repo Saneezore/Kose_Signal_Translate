@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Velg kontaktens språk</string>
+    <string name="local_translation_language">Oversettelsesspråk</string>
+    <string name="local_translation_more">Vis flere</string>
+    <string name="local_translation_auto">Oversett automatisk</string>
+</resources>

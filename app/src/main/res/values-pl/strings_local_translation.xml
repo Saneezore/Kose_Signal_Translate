@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Wybierz język rozmówcy</string>
+    <string name="local_translation_language">Język tłumaczenia</string>
+    <string name="local_translation_more">Pokaż więcej</string>
+    <string name="local_translation_auto">Tłumacz automatycznie</string>
+</resources>

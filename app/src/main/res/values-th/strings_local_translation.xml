@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">เลือกภาษาของคู่สนทนา</string>
+    <string name="local_translation_language">ภาษาที่แปล</string>
+    <string name="local_translation_more">แสดงเพิ่มเติม</string>
+    <string name="local_translation_auto">แปลอัตโนมัติ</string>
+</resources>

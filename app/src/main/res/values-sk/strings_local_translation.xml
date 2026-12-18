@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Vyberte jazyk kontaktu</string>
+    <string name="local_translation_language">Jazyk prekladu</string>
+    <string name="local_translation_more">Zobraziť viac</string>
+    <string name="local_translation_auto">Prekladať automaticky</string>
+</resources>

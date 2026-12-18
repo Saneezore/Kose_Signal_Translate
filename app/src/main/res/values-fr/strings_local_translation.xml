@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Choisir la langue de votre contact</string>
+    <string name="local_translation_language">Langue de traduction</string>
+    <string name="local_translation_more">Afficher plus</string>
+    <string name="local_translation_auto">Traduire automatiquement</string>
+</resources>

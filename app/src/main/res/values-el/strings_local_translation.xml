@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Επιλέξτε τη γλώσσα του συνομιλητή</string>
+    <string name="local_translation_language">Γλώσσα μετάφρασης</string>
+    <string name="local_translation_more">Εμφάνιση περισσότερων</string>
+    <string name="local_translation_auto">Αυτόματη μετάφραση</string>
+</resources>

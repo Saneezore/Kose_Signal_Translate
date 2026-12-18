@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">त्यांची भाषा निवडा</string>
+    <string name="local_translation_language">भाषांतराची भाषा</string>
+    <string name="local_translation_more">आणखी दाखवा</string>
+    <string name="local_translation_auto">आपोआप भाषांतर करा</string>
+</resources>

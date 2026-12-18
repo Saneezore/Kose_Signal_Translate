@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">ان کی زبان منتخب کریں</string>
+    <string name="local_translation_language">ترجمے کی زبان</string>
+    <string name="local_translation_more">مزید دکھائیں</string>
+    <string name="local_translation_auto">خودکار ترجمہ</string>
+</resources>

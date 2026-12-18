@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">زبان مخاطب را انتخاب کنید</string>
+    <string name="local_translation_language">زبان ترجمه</string>
+    <string name="local_translation_more">نمایش بیشتر</string>
+    <string name="local_translation_auto">ترجمهٔ خودکار</string>
+</resources>

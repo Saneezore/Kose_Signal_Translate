@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">వారి భాషను ఎంచుకోండి</string>
+    <string name="local_translation_language">అనువాద భాష</string>
+    <string name="local_translation_more">మరిన్ని చూపించు</string>
+    <string name="local_translation_auto">స్వయంచాలకంగా అనువదించు</string>
+</resources>

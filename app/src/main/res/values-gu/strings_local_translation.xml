@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">તેમની ભાષા પસંદ કરો</string>
+    <string name="local_translation_language">અનુવાદની ભાષા</string>
+    <string name="local_translation_more">વધુ બતાવો</string>
+    <string name="local_translation_auto">આપમેળે અનુવાદ કરો</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Alege limba interlocutorului</string>
+    <string name="local_translation_language">Limba traducerii</string>
+    <string name="local_translation_more">Arată mai multe</string>
+    <string name="local_translation_auto">Tradu automat</string>
+</resources>

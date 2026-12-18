@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Pasirinkite pašnekovo kalbą</string>
+    <string name="local_translation_language">Vertimo kalba</string>
+    <string name="local_translation_more">Rodyti daugiau</string>
+    <string name="local_translation_auto">Versti automatiškai</string>
+</resources>

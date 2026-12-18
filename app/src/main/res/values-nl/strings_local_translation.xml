@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_translation_select">Kies de taal van je contact</string>
+    <string name="local_translation_language">Vertaaltaal</string>
+    <string name="local_translation_more">Meer tonen</string>
+    <string name="local_translation_auto">Automatisch vertalen</string>
+</resources>
