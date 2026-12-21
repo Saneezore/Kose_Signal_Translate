@@ -4,4 +4,5 @@
     <string name="local_translation_language">Ngôn ngữ dịch</string>
     <string name="local_translation_more">Hiện thêm</string>
     <string name="local_translation_auto">Tự động dịch</string>
+    <string name="local_translation_notifications">Dịch thông báo</string>
 </resources>

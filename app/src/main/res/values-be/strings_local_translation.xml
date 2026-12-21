@@ -4,4 +4,5 @@
     <string name="local_translation_language">Мова перакладу</string>
     <string name="local_translation_more">Паказаць больш</string>
     <string name="local_translation_auto">Перакладаць аўтаматычна</string>
+    <string name="local_translation_notifications">Перакладаць апавяшчэнні</string>
 </resources>

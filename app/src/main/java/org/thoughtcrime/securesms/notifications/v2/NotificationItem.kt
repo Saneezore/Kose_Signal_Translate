@@ -31,6 +31,7 @@ import org.thoughtcrime.securesms.polls.PollVote
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.service.KeyCachingService
+import org.thoughtcrime.securesms.translation.LocalMessageTranslation
 import org.thoughtcrime.securesms.util.AvatarUtil
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.hasGiftBadge
@@ -236,6 +237,15 @@ class MessageNotification(threadRecipient: Recipient, record: MessageRecord, val
   override val timestamp: Long = record.timestamp
   override val authorRecipient: Recipient = record.fromRecipient.resolve()
   override val isNewNotification: Boolean = notifiedTimestamp == 0L && !record.isEditMessage
+  private var previewIncludesBody = false
+
+  internal fun previewRecord(context: Context): MessageRecord? {
+    if (isPersonSelf || thread.groupStoryId != null || KeyCachingService.isLocked(context) ||
+      !SignalStore.settings.messageNotificationsPrivacy.isDisplayMessage || !RecipientUtil.isMessageRequestAccepted(thread.threadId)
+    ) return null
+    return record.takeIf { previewIncludesBody }
+  }
+
   val isReplyToSelf = record is MmsMessageRecord && threadRecipient.isGroup && record.quote?.author == Recipient.self().id
   val hasSelfMention = record.hasSelfMention()
 
@@ -252,7 +262,7 @@ class MessageNotification(threadRecipient: Recipient, record: MessageRecord, val
     } else if (record.isRemoteDelete) {
       SpanUtil.italic(context.getString(R.string.MessageNotifier_this_message_was_deleted))
     } else if (record.isMms && !record.isMmsNotification && (record as MmsMessageRecord).slideDeck.slides.isNotEmpty()) {
-      ThreadBodyUtil.getFormattedBodyForNotification(context, record, getBodyWithMentionsAndStyles(context, record))
+      ThreadBodyUtil.getFormattedBodyForNotification(context, record, previewBody(context))
     } else if (record.isGroupCall) {
       MessageRecord.getGroupCallUpdateDescription(context, record.body, false).spannable
     } else if (record.hasGiftBadge()) {
@@ -266,10 +276,15 @@ class MessageNotification(threadRecipient: Recipient, record: MessageRecord, val
     } else if (record.hasPollTerminate()) {
       ThreadBodyUtil.getFormattedBodyForPollEndNotification(context, record as MmsMessageRecord)
     } else if (isReplyToSelf) {
-      ThreadBodyUtil.getFormattedBodyForReply(context, getBodyWithMentionsAndStyles(context, record))
+      ThreadBodyUtil.getFormattedBodyForReply(context, previewBody(context))
     } else {
-      getBodyWithMentionsAndStyles(context, record)
+      previewBody(context)
     }
+  }
+
+  private fun previewBody(context: Context): CharSequence {
+    previewIncludesBody = true
+    return LocalMessageTranslation.notificationText(record) ?: getBodyWithMentionsAndStyles(context, record)
   }
 
   @StringRes

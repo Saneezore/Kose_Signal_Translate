@@ -4,4 +4,5 @@
     <string name="local_translation_language">Tõlkekeel</string>
     <string name="local_translation_more">Näita rohkem</string>
     <string name="local_translation_auto">Tõlgi automaatselt</string>
+    <string name="local_translation_notifications">Tõlgi teavitused</string>
 </resources>

@@ -4,4 +4,5 @@
     <string name="local_translation_language">Käännöskieli</string>
     <string name="local_translation_more">Näytä lisää</string>
     <string name="local_translation_auto">Käännä automaattisesti</string>
+    <string name="local_translation_notifications">Käännä ilmoitukset</string>
 </resources>

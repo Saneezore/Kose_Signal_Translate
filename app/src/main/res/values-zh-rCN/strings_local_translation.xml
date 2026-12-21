@@ -4,4 +4,5 @@
     <string name="local_translation_language">翻译语言</string>
     <string name="local_translation_more">显示更多</string>
     <string name="local_translation_auto">自动翻译</string>
+    <string name="local_translation_notifications">翻译通知</string>
 </resources>

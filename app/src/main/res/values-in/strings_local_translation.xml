@@ -4,4 +4,5 @@
     <string name="local_translation_language">Bahasa terjemahan</string>
     <string name="local_translation_more">Tampilkan lainnya</string>
     <string name="local_translation_auto">Terjemahkan otomatis</string>
+    <string name="local_translation_notifications">Terjemahkan notifikasi</string>
 </resources>

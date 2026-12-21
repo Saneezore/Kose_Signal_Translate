@@ -4,4 +4,5 @@
     <string name="local_translation_language">अनुवाद की भाषा</string>
     <string name="local_translation_more">और दिखाएँ</string>
     <string name="local_translation_auto">अपने आप अनुवाद करें</string>
+    <string name="local_translation_notifications">सूचनाओं का अनुवाद करें</string>
 </resources>

@@ -4,4 +4,5 @@
     <string name="local_translation_language">Fordítás nyelve</string>
     <string name="local_translation_more">Továbbiak</string>
     <string name="local_translation_auto">Automatikus fordítás</string>
+    <string name="local_translation_notifications">Értesítések fordítása</string>
 </resources>

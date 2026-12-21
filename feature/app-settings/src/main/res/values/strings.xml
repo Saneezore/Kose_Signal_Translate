@@ -561,6 +561,9 @@
     <string name="HelpSettingsFragment__support_center">Support center</string>
     <string name="HelpSettingsFragment__contact_us">Contact us</string>
     <string name="HelpSettingsFragment__version">Version</string>
+    <string name="HelpSettingsFragment__signal_version">Signal Version</string>
+    <string name="HelpSettingsFragment__translation_version">Signal Translate Version</string>
+    <string name="HelpSettingsFragment__translation_unaffiliated">Signal Translate is unaffiliated with Signal Messenger, LLC.</string>
     <!-- Displayed when copying help screen text to the clipboard -->
     <string name="HelpSettingsFragment__copied_to_clipboard">Copied to clipboard</string>
     <string name="HelpSettingsFragment__debug_log">Debug log</string>

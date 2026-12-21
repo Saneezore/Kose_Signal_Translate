@@ -4,4 +4,5 @@
     <string name="local_translation_language">번역 언어</string>
     <string name="local_translation_more">더 보기</string>
     <string name="local_translation_auto">자동 번역</string>
+    <string name="local_translation_notifications">알림 번역</string>
 </resources>

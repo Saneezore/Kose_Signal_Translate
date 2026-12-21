@@ -4,4 +4,5 @@
     <string name="local_translation_language">అనువాద భాష</string>
     <string name="local_translation_more">మరిన్ని చూపించు</string>
     <string name="local_translation_auto">స్వయంచాలకంగా అనువదించు</string>
+    <string name="local_translation_notifications">నోటిఫికేషన్‌లను అనువదించు</string>
 </resources>

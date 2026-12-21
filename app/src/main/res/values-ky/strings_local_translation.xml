@@ -4,4 +4,5 @@
     <string name="local_translation_language">Котормо тили</string>
     <string name="local_translation_more">Көбүрөөк көрсөтүү</string>
     <string name="local_translation_auto">Автоматтык которуу</string>
+    <string name="local_translation_notifications">Билдирмелерди которуу</string>
 </resources>

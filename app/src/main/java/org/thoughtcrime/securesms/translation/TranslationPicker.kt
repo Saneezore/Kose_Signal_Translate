@@ -8,6 +8,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.LinearLayout
 import android.widget.CheckedTextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SwitchCompat
@@ -53,9 +54,22 @@ internal fun showTranslationPicker(context: Context, threadId: Long, onChanged: 
     }
   }
 
+  val switches = LinearLayout(context).apply {
+    orientation = LinearLayout.VERTICAL
+    addView(auto)
+    addView(SwitchCompat(context).apply {
+      setText(R.string.local_translation_notifications)
+      setPadding(24.dp, 8.dp, 24.dp, 16.dp)
+      isChecked = settings.translateNotifications(threadId)
+      setOnCheckedChangeListener { _, enabled ->
+        settings.setTranslateNotifications(threadId, enabled)
+      }
+    })
+  }
+
   val builder = MaterialAlertDialogBuilder(context)
     .setTitle(R.string.local_translation_select)
-    .setView(auto)
+    .setView(switches)
     .setSingleChoiceItems(rows, choices.indexOfFirst { it == selected }) { dialog, position ->
       if (position == choices.size) {
         val collator = Collator.getInstance(ui)

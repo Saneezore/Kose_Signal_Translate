@@ -4,4 +4,5 @@
     <string name="local_translation_language">翻訳言語</string>
     <string name="local_translation_more">もっと見る</string>
     <string name="local_translation_auto">自動翻訳</string>
+    <string name="local_translation_notifications">通知を翻訳</string>
 </resources>

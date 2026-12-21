@@ -40,6 +40,13 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     if (tag == null) remove(key) else putString(key, tag)
   }
 
+  fun translateNotifications(threadId: Long): Boolean = getBoolean("translation.notifications.$threadId", true)
+
+  fun setTranslateNotifications(threadId: Long, enabled: Boolean) {
+    val key = "translation.notifications.$threadId"
+    if (enabled) remove(key) else putBoolean(key, false)
+  }
+
   fun autoTranslate(threadId: Long): Boolean = getBoolean("translation.auto.$threadId", true)
 
   fun setAutoTranslate(threadId: Long, enabled: Boolean) {

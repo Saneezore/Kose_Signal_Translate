@@ -4,4 +4,5 @@
     <string name="local_translation_language">Teanga aistriúcháin</string>
     <string name="local_translation_more">Taispeáin tuilleadh</string>
     <string name="local_translation_auto">Aistrigh go huathoibríoch</string>
+    <string name="local_translation_notifications">Aistrigh fógraí</string>
 </resources>

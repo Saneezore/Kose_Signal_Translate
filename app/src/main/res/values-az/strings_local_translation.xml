@@ -4,4 +4,5 @@
     <string name="local_translation_language">Tərcümə dili</string>
     <string name="local_translation_more">Daha çox göstər</string>
     <string name="local_translation_auto">Avtomatik tərcümə</string>
+    <string name="local_translation_notifications">Bildirişləri tərcümə et</string>
 </resources>

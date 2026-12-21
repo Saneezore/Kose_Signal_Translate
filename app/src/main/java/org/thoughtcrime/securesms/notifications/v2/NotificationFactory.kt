@@ -15,6 +15,11 @@ import androidx.annotation.WorkerThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.signal.core.util.concurrent.SignalDispatchers
 import org.signal.core.util.PendingIntentFlags
 import org.signal.core.util.ServiceUtil
 import org.signal.core.util.concurrent.SignalExecutors
@@ -34,6 +39,8 @@ import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.stories.my.MyStoriesActivity
+import org.thoughtcrime.securesms.service.KeyCachingService
+import org.thoughtcrime.securesms.translation.LocalMessageTranslation
 import org.thoughtcrime.securesms.util.BubbleUtil
 import org.thoughtcrime.securesms.util.ConversationUtil
 import kotlin.time.Duration
@@ -224,7 +231,8 @@ object NotificationFactory {
     conversation: NotificationConversation,
     targetThread: ConversationId?,
     defaultBubbleState: BubbleUtil.BubbleState,
-    shouldAlert: Boolean
+    shouldAlert: Boolean,
+    refreshToken: String? = null
   ) {
     if (conversation.notificationItems.isEmpty()) {
       return
@@ -272,7 +280,75 @@ object NotificationFactory {
 
     val notificationId: Int = if (Build.VERSION.SDK_INT < 24) NotificationIds.MESSAGE_SUMMARY else conversation.notificationId
 
-    NotificationManagerCompat.from(context).safelyNotify(conversation.recipient, notificationId, builder.build())
+    val notification = builder.build()
+    val manager = NotificationManagerCompat.from(context)
+    synchronized(previewJobs) {
+      if (refreshToken != null) {
+        if (previewJobs[notificationId]?.token != refreshToken ||
+          !isCurrentPreview(context, notificationId, refreshToken, conversation.thread.threadId)
+        ) return
+        notification.extras.putString(PREVIEW_TOKEN, refreshToken)
+        manager.safelyNotify(conversation.recipient, notificationId, notification)
+        return
+      }
+
+      val previous = previewJobs.remove(notificationId)
+      previous?.job?.cancel()
+      val threadId = conversation.thread.threadId
+      if (!LocalMessageTranslation.notificationEnabled(threadId) || conversation.thread.groupStoryId != null ||
+        !SignalStore.settings.messageNotificationsPrivacy.isDisplayMessage || KeyCachingService.isLocked(context)
+      ) {
+        manager.safelyNotify(conversation.recipient, notificationId, notification)
+        return
+      }
+
+      val token = java.util.UUID.randomUUID().toString()
+      notification.extras.putString(PREVIEW_TOKEN, token)
+      if (!manager.safelyNotify(conversation.recipient, notificationId, notification)) return
+      val items = conversation.notificationItems.takeLast(NotificationBuilder.MAX_DISPLAYED_MESSAGES)
+        .filterIsInstance<MessageNotification>()
+        .filter { it.isNewNotification || previous?.pending?.contains(it.id) == true }
+      if (items.isEmpty()) return
+
+      val pending = items.mapTo(mutableSetOf()) { it.id }
+      val job = previewScope.launch {
+        try {
+          // Android posts asynchronously. Coalesce bursts before checking the active preview.
+          kotlinx.coroutines.delay(300)
+          for (item in items.asReversed()) {
+            if (!isCurrentPreview(context, notificationId, token, threadId)) break
+            val record = item.previewRecord(context)
+            if (record != null && LocalMessageTranslation.translateNotification(context, record)) {
+              notifyForConversation(context, conversation, targetThread, defaultBubbleState, shouldAlert = false, refreshToken = token)
+            }
+            synchronized(previewJobs) { pending.remove(item.id) }
+          }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (e: RuntimeException) {
+          Log.w(TAG, "Unable to refresh translated notification")
+        } finally {
+          synchronized(previewJobs) {
+            if (previewJobs[notificationId]?.token == token) previewJobs.remove(notificationId)
+          }
+        }
+      }
+      previewJobs[notificationId] = PreviewJob(token, pending, job)
+    }
+  }
+
+  private const val PREVIEW_TOKEN = "signal.translation.preview"
+  private val previewScope = CoroutineScope(SupervisorJob() + SignalDispatchers.IO)
+  private class PreviewJob(val token: String, val pending: Set<Long>, val job: Job)
+  private val previewJobs = mutableMapOf<Int, PreviewJob>()
+
+  private fun isCurrentPreview(context: Context, id: Int, token: String, threadId: Long): Boolean {
+    if (!SignalStore.settings.isMessageNotificationsEnabled || !SignalStore.settings.messageNotificationsPrivacy.isDisplayMessage ||
+      KeyCachingService.isLocked(context) || !LocalMessageTranslation.notificationEnabled(threadId)
+    ) return false
+    return ServiceUtil.getNotificationManager(context).activeNotifications.any {
+      it.id == id && it.notification.extras.getString(PREVIEW_TOKEN) == token
+    }
   }
 
   private fun notifySummary(context: Context, state: NotificationState) {
@@ -490,10 +566,11 @@ object NotificationFactory {
     NotificationManagerCompat.from(context).safelyNotify(recipient, conversation.notificationId, builder.build())
   }
 
-  private fun NotificationManagerCompat.safelyNotify(threadRecipient: Recipient?, notificationId: Int, notification: Notification) {
+  private fun NotificationManagerCompat.safelyNotify(threadRecipient: Recipient?, notificationId: Int, notification: Notification): Boolean {
     try {
       notify(notificationId, notification)
       Log.internal().i(TAG, "Posted notification: $notification")
+      return true
     } catch (e: SecurityException) {
       Log.w(TAG, "Security exception when posting notification, clearing ringtone", e)
       if (threadRecipient != null) {
@@ -509,5 +586,6 @@ object NotificationFactory {
         throw runtimeException
       }
     }
+    return false
   }
 }

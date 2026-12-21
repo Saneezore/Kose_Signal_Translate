@@ -4,4 +4,5 @@
     <string name="local_translation_language">വിവർത്തന ഭാഷ</string>
     <string name="local_translation_more">കൂടുതൽ കാണിക്കുക</string>
     <string name="local_translation_auto">സ്വയമേവ വിവർത്തനം ചെയ്യുക</string>
+    <string name="local_translation_notifications">അറിയിപ്പുകൾ വിവർത്തനം ചെയ്യുക</string>
 </resources>

@@ -4,4 +4,5 @@
     <string name="local_translation_language">Γλώσσα μετάφρασης</string>
     <string name="local_translation_more">Εμφάνιση περισσότερων</string>
     <string name="local_translation_auto">Αυτόματη μετάφραση</string>
+    <string name="local_translation_notifications">Μετάφραση ειδοποιήσεων</string>
 </resources>

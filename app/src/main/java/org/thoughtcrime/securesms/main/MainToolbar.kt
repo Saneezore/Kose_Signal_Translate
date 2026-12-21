@@ -612,7 +612,9 @@ private fun StoryDropDownItems(callback: MainToolbarCallback, onOptionSelected: 
     }
   )
 
-  DonateDropdownItem(callback, onOptionSelected)
+  if (!org.thoughtcrime.securesms.BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+    DonateDropdownItem(callback, onOptionSelected)
+  }
 }
 
 @Composable
@@ -671,7 +673,9 @@ private fun CallDropdownItems(callFilter: CallLogFilter, callback: MainToolbarCa
     }
   )
 
-  DonateDropdownItem(callback, onOptionSelected)
+  if (!org.thoughtcrime.securesms.BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+    DonateDropdownItem(callback, onOptionSelected)
+  }
 
   DropdownMenus.Item(
     leadingIconResId = CoreUiR.drawable.symbol_settings_android_24,
@@ -799,7 +803,9 @@ private fun ChatDropdownItems(state: MainToolbarState, callback: MainToolbarCall
     )
   }
 
-  DonateDropdownItem(callback, onOptionSelected)
+  if (!org.thoughtcrime.securesms.BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+    DonateDropdownItem(callback, onOptionSelected)
+  }
 
   DropdownMenus.Item(
     leadingIconResId = CoreUiR.drawable.symbol_settings_android_24,

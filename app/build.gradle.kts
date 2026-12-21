@@ -37,7 +37,8 @@ require(translationMode in setOf("linked", "standalone")) { "Unsupported transla
 
 val canonicalVersionCode = 1797
 val canonicalVersionName = "8.39.5"
-val currentHotfixVersion = if (localMessageTranslation) 5 else 0
+val signalTranslateVersion = "v0.2.1"
+val currentHotfixVersion = if (localMessageTranslation) 7 else 0
 val maxHotfixVersions = 100
 
 // We don't want versions to ever end in 0 so that they don't conflict with nightly versions
@@ -266,6 +267,7 @@ android {
   }
 
   defaultConfig {
+    buildConfigField("String", "SIGNAL_TRANSLATE_VERSION", "\"$signalTranslateVersion\"")
     manifestPlaceholders["signalAppIcon"] = "@mipmap/ic_launcher"
     if (currentHotfixVersion >= maxHotfixVersions) {
       throw AssertionError("Hotfix version offset is too large!")

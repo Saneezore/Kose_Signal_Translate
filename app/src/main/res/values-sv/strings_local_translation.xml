@@ -4,4 +4,5 @@
     <string name="local_translation_language">Översättningsspråk</string>
     <string name="local_translation_more">Visa fler</string>
     <string name="local_translation_auto">Översätt automatiskt</string>
+    <string name="local_translation_notifications">Översätt aviseringar</string>
 </resources>

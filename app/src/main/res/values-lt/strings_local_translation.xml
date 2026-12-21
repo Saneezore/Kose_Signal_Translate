@@ -4,4 +4,5 @@
     <string name="local_translation_language">Vertimo kalba</string>
     <string name="local_translation_more">Rodyti daugiau</string>
     <string name="local_translation_auto">Versti automatiškai</string>
+    <string name="local_translation_notifications">Versti pranešimus</string>
 </resources>

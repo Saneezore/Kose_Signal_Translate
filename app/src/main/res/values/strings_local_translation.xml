@@ -6,4 +6,5 @@
     <string name="local_translation_language">Translation language</string>
     <string name="local_translation_more">Show more</string>
     <string name="local_translation_auto">Auto-translate</string>
+    <string name="local_translation_notifications">Translate notifications</string>
 </resources>

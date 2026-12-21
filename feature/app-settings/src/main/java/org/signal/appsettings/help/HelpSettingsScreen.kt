@@ -49,7 +49,8 @@ object HelpSettingsTestTags {
 fun HelpSettingsScreen(
   state: HelpSettingsState,
   onEvent: (HelpSettingsEvent) -> Unit,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  translationVersion: String? = null
 ) {
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__help),
@@ -90,9 +91,18 @@ fun HelpSettingsScreen(
         Dividers.Default()
       }
 
+      if (translationVersion != null) {
+        item {
+          Rows.TextRow(
+            text = stringResource(R.string.HelpSettingsFragment__translation_version),
+            label = translationVersion
+          )
+        }
+      }
+
       item {
         Rows.TextRow(
-          text = stringResource(R.string.HelpSettingsFragment__version),
+          text = stringResource(if (translationVersion == null) R.string.HelpSettingsFragment__version else R.string.HelpSettingsFragment__signal_version),
           label = state.versionName,
           onLongClick = { onEvent(HelpSettingsEvent.VersionLongClicked) },
           modifier = Modifier.testTag(HelpSettingsTestTags.ROW_VERSION)
@@ -126,7 +136,7 @@ fun HelpSettingsScreen(
       }
 
       item {
-        LegalNotice()
+        LegalNotice(showTranslationNotice = translationVersion != null)
       }
     }
   }
@@ -141,7 +151,7 @@ private fun HelpSettingsState.Snackbar.message(): String? {
 }
 
 @Composable
-private fun LegalNotice() {
+private fun LegalNotice(showTranslationNotice: Boolean) {
   Row(
     modifier = Modifier
       .fillMaxWidth()
@@ -149,7 +159,8 @@ private fun LegalNotice() {
     verticalAlignment = Alignment.CenterVertically
   ) {
     TextAndLabel(
-      label = listOf(
+      label = listOfNotNull(
+        if (showTranslationNotice) stringResource(R.string.HelpSettingsFragment__translation_unaffiliated) else null,
         stringResource(R.string.HelpFragment__copyright_signal_messenger),
         stringResource(R.string.HelpFragment__licenced_under_the_agplv3),
         stringResource(R.string.HelpSettingsFragment__signal_is_a_501c3)

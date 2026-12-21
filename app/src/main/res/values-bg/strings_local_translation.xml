@@ -4,4 +4,5 @@
     <string name="local_translation_language">Език за превод</string>
     <string name="local_translation_more">Показване на още</string>
     <string name="local_translation_auto">Автоматичен превод</string>
+    <string name="local_translation_notifications">Превод на известията</string>
 </resources>

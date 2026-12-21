@@ -4,4 +4,5 @@
     <string name="local_translation_language">Itzulpen-hizkuntza</string>
     <string name="local_translation_more">Erakutsi gehiago</string>
     <string name="local_translation_auto">Itzuli automatikoki</string>
+    <string name="local_translation_notifications">Itzuli jakinarazpenak</string>
 </resources>

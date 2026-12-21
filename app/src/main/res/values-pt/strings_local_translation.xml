@@ -4,4 +4,5 @@
     <string name="local_translation_language">Idioma de tradução</string>
     <string name="local_translation_more">Mostrar mais</string>
     <string name="local_translation_auto">Traduzir automaticamente</string>
+    <string name="local_translation_notifications">Traduzir notificações</string>
 </resources>

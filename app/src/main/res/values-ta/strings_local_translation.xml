@@ -4,4 +4,5 @@
     <string name="local_translation_language">மொழிபெயர்ப்பு மொழி</string>
     <string name="local_translation_more">மேலும் காட்டு</string>
     <string name="local_translation_auto">தானாக மொழிபெயர்</string>
+    <string name="local_translation_notifications">அறிவிப்புகளை மொழிபெயர்</string>
 </resources>

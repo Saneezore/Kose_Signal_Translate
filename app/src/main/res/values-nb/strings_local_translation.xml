@@ -4,4 +4,5 @@
     <string name="local_translation_language">Oversettelsesspråk</string>
     <string name="local_translation_more">Vis flere</string>
     <string name="local_translation_auto">Oversett automatisk</string>
+    <string name="local_translation_notifications">Oversett varsler</string>
 </resources>

@@ -4,4 +4,5 @@
     <string name="local_translation_language">زبان ترجمه</string>
     <string name="local_translation_more">نمایش بیشتر</string>
     <string name="local_translation_auto">ترجمهٔ خودکار</string>
+    <string name="local_translation_notifications">ترجمهٔ اعلان‌ها</string>
 </resources>

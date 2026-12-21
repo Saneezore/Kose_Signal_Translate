@@ -42,6 +42,7 @@ fun HelpSettingsEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) 
 
   HelpSettingsScreen(
     state = state,
+    translationVersion = BuildConfig.SIGNAL_TRANSLATE_VERSION.takeIf { BuildConfig.LOCAL_MESSAGE_TRANSLATION },
     onEvent = viewModel::onEvent
   )
 }

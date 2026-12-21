@@ -136,6 +136,37 @@ object LocalMessageTranslation {
     }
   }
 
+  internal fun notificationEnabled(threadId: Long): Boolean {
+    if (!isAvailable || !SignalStore.settings.translateNotifications(threadId)) return false
+    val from = TranslationLanguages.find(SignalStore.settings.translationLanguage(threadId)) ?: return false
+    val target = deviceLanguage() ?: return false
+    return from != target
+  }
+
+  private fun notificationKey(record: MessageRecord): MessageKey? {
+    if (!isAvailable || !SignalStore.settings.translateNotifications(record.threadId) || !isEligible(record)) return null
+    val from = TranslationLanguages.find(SignalStore.settings.translationLanguage(record.threadId)) ?: return null
+    val target = deviceLanguage() ?: return null
+    if (from == target || !from.matches(record.body)) return null
+    return MessageKey(record.threadId, record.id, record.body.trim(), from, target)
+  }
+
+  // LruCache synchronizes reads. Only the main thread changes bubble visibility.
+  internal fun notificationText(record: MessageRecord): String? {
+    val key = notificationKey(record) ?: return null
+    return recent.get(key)?.text?.let { "🟣 $it" }
+  }
+
+  internal suspend fun translateNotification(context: Context, record: MessageRecord): Boolean {
+    val key = notificationKey(record) ?: return false
+    return withContext(SignalDispatchers.Main) {
+      while (active != null && recent.get(key) == null) completion?.await()
+      if (notificationKey(record) != key || failed.get(key) != null) return@withContext false
+      if (recent.get(key) == null) submit(context.applicationContext, key, manual = false).await()
+      recent.get(key) != null
+    }
+  }
+
   private fun isEligible(record: MessageRecord): Boolean {
     val body = record.body
     return !record.isOutgoing && record.isSecure && !record.isUpdate && !record.isViewOnce && !record.isRemoteDelete && record.expiresIn == 0L &&

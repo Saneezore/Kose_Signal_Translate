@@ -4,4 +4,5 @@
     <string name="local_translation_language">Wika ng pagsasalin</string>
     <string name="local_translation_more">Ipakita pa</string>
     <string name="local_translation_auto">Awtomatikong isalin</string>
+    <string name="local_translation_notifications">Isalin ang mga notification</string>
 </resources>
