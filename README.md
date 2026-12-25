@@ -6,13 +6,13 @@
 
 A Signal client with on-device language translation.
 
-Supports 102 languages, powered by [Tencent Hy-MT3-1.8B (Q4_K_M)](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf).
+Supports 102 languages, powered by [Tencent Hy-MT3-1.8B](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf).
 
 Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.
 
 Based on Twin Helix's [Signal-FOSS](https://github.com/tw-hx/Signal-Android), Signal but without Google dependencies.
 
-Only use software you’ve personally vetted. Review all changes from Signal-FOSS [here](https://github.com/Saneezore/Signal_Translate/compare/ea6d303c4bc072fcc81f2d243eebc3ec948bf47e...main#files_bucket).
+Only use software you’ve personally vetted. Review all changes from Signal-FOSS [here](https://github.com/Saneezore/Kose_Signal_Translate/compare/ea6d303c4bc072fcc81f2d243eebc3ec948bf47e...main#files_bucket).
 
 <details>
 <summary>Twin Helix Signal-FOSS README</summary>
