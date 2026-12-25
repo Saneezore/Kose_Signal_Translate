@@ -69,7 +69,7 @@ fun AppSettingsEntry(
     onEvent = viewModel::onEvent,
     selectedRoute = selectedRoute,
     onSourceCodeClick = if (BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
-      { CommunicationActions.openBrowserLink(context, "https://github.com/Saneezore/Signal_Translate") }
+      { CommunicationActions.openBrowserLink(context, "https://github.com/Saneezore/Kose_Signal_Translate") }
     } else null,
     avatar = { self?.let { SelfAvatar(it) } },
     banner = { bannerManager.Banner() }
