@@ -976,6 +976,7 @@
             android:name=".RoutingActivity"
             android:exported="true"
             android:resizeableActivity="true"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1002,6 +1003,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_yellow"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1028,6 +1030,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_bubbles"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1054,6 +1057,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_chat"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1134,6 +1138,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_signal_color"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1160,6 +1165,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_signal_dark"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1186,6 +1192,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_signal_dark_variant"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1212,6 +1219,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_alt_signal_white"
+            android:label="@string/app_name_short"
             android:targetActivity=".MainActivity">
 
             <intent-filter>

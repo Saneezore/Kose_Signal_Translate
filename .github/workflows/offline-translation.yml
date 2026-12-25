@@ -2,6 +2,11 @@ name: Offline translation APK
 
 on:
   workflow_dispatch:
+    inputs:
+      existing_release:
+        description: Existing release tag to attach the rebuilt APKs to
+        type: string
+        required: false
   push:
     branches: [main]
     tags:
@@ -25,10 +30,17 @@ jobs:
     steps:
       - name: Create draft for release builds
         id: draft
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: (github.event_name == 'push' && github.ref_type == 'tag') || inputs.existing_release != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          EXISTING_RELEASE: ${{ inputs.existing_release }}
         run: |
+          if [[ -n "$EXISTING_RELEASE" ]]; then
+            release_id="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$EXISTING_RELEASE" --jq .id)"
+            [[ "$release_id" =~ ^[0-9]+$ ]]
+            echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           release_id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq '.[] | select(.tag_name == "'"$GITHUB_REF_NAME"'") | .id')"
           if [[ -z "$release_id" ]]; then
@@ -191,6 +203,17 @@ jobs:
           upload_url="$(gh api "$release" --jq .upload_url)"
           gh api --method POST "${upload_url%%\{*}?name=$name" \
             -H 'Content-Type: application/vnd.android.package-archive' --input "$apk" --jq .name
+      - name: Attach rebranded APK to existing release
+        if: inputs.existing_release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.existing_release }}
+          MODE: ${{ matrix.mode }}
+          SIGNAL_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          apk="artifacts/kose-$MODE-$RELEASE_TAG-build-$SIGNAL_VERSION-arm64.apk"
+          mv "artifacts/signal-translate-$MODE-arm64.apk" "$apk"
+          gh release upload "$RELEASE_TAG" "$apk" --repo "$GITHUB_REPOSITORY"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: github.event_name == 'workflow_dispatch'
         with:

@@ -1,14 +1,16 @@
 <p align="center">
-  <img src=".github/signal-translate.svg" width="80" height="80" alt="Signal Translate logo">
+  <img src=".github/signal-translate.svg" width="80" height="80" alt="Kosé: Signal Translate logo">
 </p>
 
-Signal but with local LLM language translation.
+# Kosé: Signal Translate
+
+A Signal client with on-device language translation.
 
 Supports 102 languages, powered by Tencent Hy-MT3-1.8B.
 
 Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.
 
-Based on Twin Helix's Signal-Foss, Signal but without Google dependencies.
+Based on Twin Helix's [Signal-FOSS](https://github.com/tw-hx/Signal-Android), Signal but without Google dependencies.
 
 Only use software you’ve personally vetted. Review all changes from Signal-FOSS [here](https://github.com/Saneezore/Signal_Translate/compare/ea6d303c4bc072fcc81f2d243eebc3ec948bf47e...main#files_bucket).
 

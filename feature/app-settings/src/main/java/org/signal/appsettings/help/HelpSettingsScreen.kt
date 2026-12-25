@@ -158,13 +158,18 @@ private fun LegalNotice(showTranslationNotice: Boolean) {
       .padding(Rows.defaultPadding()),
     verticalAlignment = Alignment.CenterVertically
   ) {
+    val signalLegalNotice = listOf(
+      stringResource(R.string.HelpFragment__copyright_signal_messenger),
+      stringResource(R.string.HelpFragment__licenced_under_the_agplv3),
+      stringResource(R.string.HelpSettingsFragment__signal_is_a_501c3)
+    ).joinToString("\n")
+
     TextAndLabel(
-      label = listOfNotNull(
-        if (showTranslationNotice) stringResource(R.string.HelpSettingsFragment__translation_unaffiliated) else null,
-        stringResource(R.string.HelpFragment__copyright_signal_messenger),
-        stringResource(R.string.HelpFragment__licenced_under_the_agplv3),
-        stringResource(R.string.HelpSettingsFragment__signal_is_a_501c3)
-      ).joinToString("\n")
+      label = if (showTranslationNotice) {
+        stringResource(R.string.HelpSettingsFragment__translation_unaffiliated) + "\n\n" + signalLegalNotice
+      } else {
+        signalLegalNotice
+      }
     )
   }
 }

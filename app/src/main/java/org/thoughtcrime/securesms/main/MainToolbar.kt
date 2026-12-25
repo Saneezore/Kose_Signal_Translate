@@ -440,7 +440,7 @@ private fun PrimaryToolbar(
     },
     title = {
       Text(
-        text = stringResource(R.string.app_name)
+        text = stringResource(R.string.app_name_short)
       )
     },
     actions = {
