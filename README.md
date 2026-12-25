@@ -6,7 +6,7 @@
 
 A Signal client with on-device language translation.
 
-Supports 102 languages, powered by Tencent Hy-MT3-1.8B.
+Supports 102 languages, powered by [Tencent Hy-MT3-1.8B (Q4_K_M)](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf).
 
 Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.
 
