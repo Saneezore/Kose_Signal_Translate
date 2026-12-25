@@ -23,6 +23,7 @@ import org.signal.appsettings.home.AppSettingsScreen
 import org.signal.appsettings.routes.AppSettingsNavigationEvent
 import org.signal.appsettings.routes.AppSettingsRoute
 import org.signal.core.ui.compose.CollectActions
+import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.banner.BannerManager
@@ -67,6 +68,9 @@ fun AppSettingsEntry(
     state = state,
     onEvent = viewModel::onEvent,
     selectedRoute = selectedRoute,
+    onSourceCodeClick = if (BuildConfig.LOCAL_MESSAGE_TRANSLATION) {
+      { CommunicationActions.openBrowserLink(context, "https://github.com/Saneezore/Signal_Translate") }
+    } else null,
     avatar = { self?.let { SelfAvatar(it) } },
     banner = { bannerManager.Banner() }
   )

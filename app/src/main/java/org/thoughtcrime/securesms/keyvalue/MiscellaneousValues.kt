@@ -155,6 +155,10 @@ class MiscellaneousValues internal constructor(store: KeyValueStore, context: Co
   /** The earliest time we're allowed to ask the user to rate the app again. */
   var ratingLaterTimestamp: Long by longValue(RATING_LATER_TIMESTAMP, -1)
 
+  var translateLastUpdateCheck by longValue("translate.last_update_check", 0L)
+  var translateLatestRelease: String? by stringValue("translate.latest_release", null)
+  var translateDismissedRelease: String? by stringValue("translate.dismissed_release", null)
+
   public override fun onFirstEverAppLaunch() {
     putLong(MESSAGE_REQUEST_ENABLE_TIME, 0)
     putBoolean(NEEDS_USERNAME_RESTORE, true)

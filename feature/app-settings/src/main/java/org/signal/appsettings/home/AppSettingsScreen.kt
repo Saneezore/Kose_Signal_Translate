@@ -97,6 +97,7 @@ fun AppSettingsScreen(
   containerColor: Color = if (rememberIsSplitPaneSettings()) SignalTheme.colors.colorSurface1 else MaterialTheme.colorScheme.background,
   contentColor: Color = MaterialTheme.colorScheme.contentColorFor(containerColor).takeOrElse { MaterialTheme.colorScheme.onSurface },
   selectedRoute: AppSettingsRoute? = null,
+  onSourceCodeClick: (() -> Unit)? = null,
   avatar: @Composable () -> Unit = {},
   banner: @Composable () -> Unit = {}
 ) {
@@ -210,6 +211,16 @@ fun AppSettingsScreen(
               .selectionHighlight(selectedRoute is AppSettingsRoute.DonationsRoute)
               .testTag(AppSettingsTestTags.ROW_DONATE)
           )
+        }
+
+        if (onSourceCodeClick != null) {
+          item {
+            Rows.TextRow(
+              text = stringResource(R.string.AppSettingsScreen__source_code),
+              icon = SignalIcons.Link.painter,
+              onClick = onSourceCodeClick
+            )
+          }
         }
 
         item {

@@ -107,6 +107,7 @@ import org.thoughtcrime.securesms.banner.banners.DozeBanner;
 import org.thoughtcrime.securesms.banner.banners.LanguagePackReadyBanner;
 import org.thoughtcrime.securesms.banner.banners.OutdatedBuildBanner;
 import org.thoughtcrime.securesms.banner.banners.ServiceOutageBanner;
+import org.thoughtcrime.securesms.banner.banners.TranslateUpdateBanner;
 import org.thoughtcrime.securesms.banner.banners.UnauthorizedBanner;
 import org.thoughtcrime.securesms.banner.banners.UsernameOutOfSyncBanner;
 import org.thoughtcrime.securesms.components.RatingManager;
@@ -891,7 +892,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
                 .show();
           }
         }),
-        new LanguagePackReadyBanner(requireContext())
+        new LanguagePackReadyBanner(requireContext()),
+        TranslateUpdateBanner.INSTANCE
     );
 
     this.bannerManager = new BannerManager(bannerRepositories);

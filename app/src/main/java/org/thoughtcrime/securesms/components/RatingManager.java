@@ -22,7 +22,7 @@ public class RatingManager {
   private static final String TAG = Log.tag(RatingManager.class);
 
   public static void showRatingDialogIfNecessary(Context context) {
-    if (!SignalStore.misc().getRatingEnabled() || BuildConfig.MANAGES_APP_UPDATES) return;
+    if (BuildConfig.LOCAL_MESSAGE_TRANSLATION || !SignalStore.misc().getRatingEnabled() || BuildConfig.MANAGES_APP_UPDATES) return;
 
     long daysSinceInstall = VersionTracker.getDaysSinceFirstInstalled(context);
     long laterTimestamp   = SignalStore.misc().getRatingLaterTimestamp();

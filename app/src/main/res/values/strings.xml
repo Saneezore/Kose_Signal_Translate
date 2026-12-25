@@ -3173,6 +3173,7 @@
     <!-- Button label that takes the user to the username creation screen -->
     <string name="SetUpUsernameBanner__set_up">Set up</string>
     <!-- Accessibility label for the button that permanently dismisses the banner -->
+    <string name="TranslateUpdateBanner__available">Update available</string>
     <string name="SetUpUsernameBanner__dismiss">Dismiss</string>
 
     <!-- ThumbnailView -->

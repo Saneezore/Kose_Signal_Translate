@@ -10,6 +10,8 @@ Choose Linked to pair with an existing Signal account, or Standalone to register
 
 Based on Twin Helix's Signal-Foss, Signal but without Google dependencies.
 
+Only use software you’ve personally vetted. Review all changes from Signal-FOSS [here](https://github.com/Saneezore/Signal_Translate/compare/ea6d303c4bc072fcc81f2d243eebc3ec948bf47e...main#files_bucket).
+
 <details>
 <summary>Twin Helix Signal-FOSS README</summary>
 
