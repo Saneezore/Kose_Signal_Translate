@@ -192,6 +192,7 @@ class ThreadTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTa
       ERROR,
       SNIPPET_TYPE,
       SNIPPET_URI,
+      SNIPPET_MESSAGE_ID,
       SNIPPET_CONTENT_TYPE,
       SNIPPET_EXTRAS,
       SNIPPET_MESSAGE_EXTRAS,
@@ -2650,6 +2651,7 @@ class ThreadTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTa
         .setType(cursor.requireLong(SNIPPET_TYPE))
         .setDistributionType(cursor.requireInt(TYPE))
         .setBody(cursor.requireString(SNIPPET) ?: "")
+        .setSnippetMessageId(cursor.requireLong(SNIPPET_MESSAGE_ID))
         .setDate(cursor.requireLong(DATE))
         .setArchived(cursor.requireBoolean(ARCHIVED))
         .setDeliveryStatus(cursor.requireInt(STATUS).toLong())

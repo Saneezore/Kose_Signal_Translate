@@ -14,6 +14,7 @@ import org.signal.core.util.readToSingleInt
 import org.signal.core.util.readToSingleObject
 import org.signal.core.util.requireLong
 import org.signal.core.util.requireString
+import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.util.MediaUtil
@@ -380,6 +381,7 @@ class MediaTable internal constructor(context: Context?, databaseHelper: SignalD
       FROM
         $source AND
         ${galleryConditions(threadId)} AND
+        ${chatMediaCondition(threadId)} AND
         $MEDIA_QUERY_CONDITIONS
       """
   }
@@ -424,6 +426,7 @@ class MediaTable internal constructor(context: Context?, databaseHelper: SignalD
       FROM
         $source AND
         ${availabilityCondition(threadId)} AND
+        ${chatMediaCondition(threadId)} AND
         ${AttachmentTable.CONTENT_TYPE} NOT LIKE 'text/x-signal-plain' AND
         $NOT_LINK_PREVIEW_THUMBNAIL_CONDITION AND
         $MEDIA_QUERY_CONDITIONS
@@ -449,6 +452,12 @@ class MediaTable internal constructor(context: Context?, databaseHelper: SignalD
   /** What makes a non-gallery attachment listable in [threadId]. */
   private fun availabilityCondition(threadId: Long): String {
     return if (threadId == ALL_THREADS.toLong()) STORED_LOCALLY_CONDITION else DOWNLOADED_OR_OFFLOADED_CONDITION
+  }
+
+  // Keep GIFs accessible from message bubbles and in the storage manager.
+  private fun chatMediaCondition(threadId: Long): String {
+    if (!BuildConfig.LOCAL_MESSAGE_TRANSLATION || threadId == ALL_THREADS.toLong()) return "1"
+    return "${AttachmentTable.CONTENT_TYPE} NOT LIKE 'image/gif' AND COALESCE(${AttachmentTable.VIDEO_GIF}, 0) = 0"
   }
 
   private fun galleryConditions(threadId: Long): String {

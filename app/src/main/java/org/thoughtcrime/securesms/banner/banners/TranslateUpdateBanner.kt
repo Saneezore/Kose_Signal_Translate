@@ -37,7 +37,7 @@ import java.net.URL
 import java.util.concurrent.TimeUnit
 
 object TranslateUpdateBanner : Banner<String>() {
-  private const val RELEASES = "https://github.com/Saneezore/Signal_Translate/releases"
+  private const val RELEASES = "https://github.com/Saneezore/Kose_Signal_Translate/releases"
   private val available = MutableStateFlow<String?>(null)
 
   override val enabled get() = available.value != null

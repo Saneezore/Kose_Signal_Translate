@@ -2,6 +2,7 @@
 <resources>
     <string name="local_translation_queued">Will translate after the current message</string>
     <string name="local_translation_failed">Couldn’t translate this message</string>
+    <string name="local_translation_missing_model">Install the full Kosé APK for your edition to restore the translation model.</string>
     <string name="local_translation_select">Select their language</string>
     <string name="local_translation_language">Translation language</string>
     <string name="local_translation_more">Show more</string>

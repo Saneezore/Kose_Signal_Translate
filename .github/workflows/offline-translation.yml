@@ -151,7 +151,7 @@ jobs:
             --no-daemon --max-workers=2 \
             '-Dorg.gradle.jvmargs=-Xmx4g -Xms256m -XX:MaxMetaspaceSize=1g' \
             '-Pkotlin.daemon.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=512m'
-      - name: Sign and verify release APK
+      - name: Sign and verify full and update APKs
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
@@ -168,57 +168,42 @@ jobs:
           test "$packaged" = "$staged"
           unzip -l "$apk" lib/arm64-v8a/libsignal_translation.so
           mkdir -p artifacts
-          output="artifacts/signal-translate-$MODE-arm64.apk"
-          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          output="artifacts/kose-$MODE-arm64.apk"
           umask 077
           store="$RUNNER_TEMP/translate.keystore"
           trap 'rm -f "$store"' EXIT
           echo "$KEYSTORE_BASE64" | base64 --decode > "$store"
-          "$signer" sign --ks "$store" --ks-pass env:KEYSTORE_PASS --out "$output" "$apk"
-          "$signer" verify --print-certs "$output"
-          app_id="$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump packagename "$apk")"
-          expected=org.thoughtcrime.securesms.translation
-          if [[ "$MODE" == standalone ]]; then expected+=.standalone; fi
-          test "$app_id" = "$expected"
-      - name: Attach signed APK to release
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+          bash .github/scripts/package-translation-apks.sh "$apk" "$output" "$MODE" --ks "$store" --ks-pass env:KEYSTORE_PASS
+      - name: Attach signed APKs to release
+        if: needs.prepare-release.outputs.release_id != ''
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_ID: ${{ needs.prepare-release.outputs.release_id }}
+          RELEASE_TAG: ${{ inputs.existing_release || github.ref_name }}
           MODE: ${{ matrix.mode }}
           SIGNAL_VERSION: ${{ steps.version.outputs.version }}
         run: |
-          version="${GITHUB_REF_NAME%-build-*}"
-          if [[ "$version" != "$GITHUB_REF_NAME" ]]; then
-            test "$GITHUB_REF_NAME" = "$version-build-$SIGNAL_VERSION"
+          version="${RELEASE_TAG%-build-*}"
+          if [[ "$version" != "$RELEASE_TAG" ]]; then
+            test "$RELEASE_TAG" = "$version-build-$SIGNAL_VERSION"
           fi
-          apk="artifacts/signal-translate-$MODE-$version-build-$SIGNAL_VERSION-arm64.apk"
-          mv "artifacts/signal-translate-$MODE-arm64.apk" "$apk"
           release="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
-          name="${apk##*/}"
-          existing="$(gh api --paginate "$release/assets" --jq '.[] | select(.name == "'"$name"'") | .id')"
-          if [[ -n "$existing" ]]; then
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$existing"
-          fi
           upload_url="$(gh api "$release" --jq .upload_url)"
-          gh api --method POST "${upload_url%%\{*}?name=$name" \
-            -H 'Content-Type: application/vnd.android.package-archive' --input "$apk" --jq .name
-      - name: Attach rebranded APK to existing release
-        if: inputs.existing_release != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.existing_release }}
-          MODE: ${{ matrix.mode }}
-          SIGNAL_VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          apk="artifacts/kose-$MODE-$RELEASE_TAG-build-$SIGNAL_VERSION-arm64.apk"
-          mv "artifacts/signal-translate-$MODE-arm64.apk" "$apk"
-          gh release upload "$RELEASE_TAG" "$apk" --repo "$GITHUB_REPOSITORY"
+          for variant in "$MODE" "$MODE-update"; do
+            apk="artifacts/kose-$variant-arm64.apk"
+            name="kose-$variant-$version-build-$SIGNAL_VERSION-arm64.apk"
+            existing="$(gh api --paginate "$release/assets" --jq '.[] | select(.name == "'"$name"'") | .id')"
+            if [[ -n "$existing" ]]; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$existing"
+            fi
+            gh api --method POST "${upload_url%%\{*}?name=$name" \
+              -H 'Content-Type: application/vnd.android.package-archive' --input "$apk" --jq .name
+          done
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: github.event_name == 'workflow_dispatch'
         with:
           name: signal-translate-${{ matrix.mode }}-arm64
-          path: artifacts/signal-translate-${{ matrix.mode }}-arm64.apk
+          path: artifacts/kose-*.apk
           compression-level: 0
           if-no-files-found: error
 
@@ -233,7 +218,7 @@ jobs:
       SIGNAL_VERSION: ${{ needs.build.outputs.signal_version }}
       RELEASE_ID: ${{ needs.prepare-release.outputs.release_id }}
     steps:
-      - name: Verify both release assets and publish
+      - name: Verify all four release assets and publish
         run: |
           test -n "$SIGNAL_VERSION"
           version="${GITHUB_REF_NAME%-build-*}"
@@ -244,8 +229,8 @@ jobs:
 
           release="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID"
           assets="$(gh api --paginate "$release/assets" --jq '.[] | select(.state == "uploaded" and .size > 0) | .name')"
-          for mode in linked standalone; do
-            grep -Fxq "signal-translate-$mode-$version-build-$SIGNAL_VERSION-arm64.apk" <<< "$assets"
+          for mode in linked linked-update standalone standalone-update; do
+            grep -Fxq "kose-$mode-$version-build-$SIGNAL_VERSION-arm64.apk" <<< "$assets"
           done
 
           args=(-f "name=$version (Build $SIGNAL_VERSION)" -F draft=false)

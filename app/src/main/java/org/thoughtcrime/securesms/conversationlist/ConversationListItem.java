@@ -87,6 +87,7 @@ import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.SearchUtil;
 import org.thoughtcrime.securesms.util.SignalE164Util;
 import org.signal.core.ui.util.SpanUtil;
+import org.thoughtcrime.securesms.translation.LocalMessageTranslation;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 
 import java.util.List;
@@ -714,7 +715,9 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
         MessageStyler.style(thread.getDate(), thread.getBodyRanges(), sourceBody);
 
         CharSequence              body      = StringUtil.replace(sourceBody, '\n', " ");
-        LiveData<SpannableString> finalBody = Transformations.switchMap(createFinalBodyWithMediaIcon(context, body, thread, requestManager, thumbSize, thumbTarget), updatedBody -> {
+        LiveData<CharSequence> preview = LocalMessageTranslation.preview(context, thread, body);
+        LiveData<CharSequence> withMedia = Transformations.switchMap(preview, text -> createFinalBodyWithMediaIcon(context, text, thread, requestManager, thumbSize, thumbTarget));
+        LiveData<SpannableString> finalBody = Transformations.switchMap(withMedia, updatedBody -> {
           if (thread.getRecipient().isGroup()) {
             RecipientId groupMessageSender = thread.getGroupMessageSender();
             if (!groupMessageSender.isUnknown()) {

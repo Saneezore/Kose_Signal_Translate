@@ -39,6 +39,7 @@ import java.util.Objects;
 public final class ThreadWithRecipient {
 
   private final long          threadId;
+  private final long          snippetMessageId;
   private final String        body;
   private final Recipient     recipient;
   private final long          type;
@@ -62,6 +63,7 @@ public final class ThreadWithRecipient {
 
   private ThreadWithRecipient(@NonNull Builder builder) {
     this.threadId                = builder.threadId;
+    this.snippetMessageId        = builder.snippetMessageId;
     this.body                    = builder.body;
     this.recipient               = builder.recipient;
     this.date                    = builder.date;
@@ -82,6 +84,10 @@ public final class ThreadWithRecipient {
     this.isPinned                = builder.isPinned;
     this.unreadSelfMentionsCount = builder.unreadSelfMentionsCount;
     this.messageExtras           = builder.messageExtras;
+  }
+
+  public long getSnippetMessageId() {
+    return snippetMessageId;
   }
 
   public long getThreadId() {
@@ -257,6 +263,7 @@ public final class ThreadWithRecipient {
     if (o == null || getClass() != o.getClass()) return false;
     ThreadWithRecipient that = (ThreadWithRecipient) o;
     return threadId == that.threadId &&
+           snippetMessageId == that.snippetMessageId &&
            type == that.type &&
            date == that.date &&
            deliveryStatus == that.deliveryStatus &&
@@ -280,7 +287,7 @@ public final class ThreadWithRecipient {
 
   @Override
   public int hashCode() {
-    return Objects.hash(threadId,
+    return Objects.hash(threadId, snippetMessageId,
                         body,
                         recipient,
                         type,
@@ -304,6 +311,7 @@ public final class ThreadWithRecipient {
 
   public static class Builder {
     private long          threadId;
+    private long          snippetMessageId;
     private String        body;
     private Recipient     recipient = Recipient.UNKNOWN;
     private long          type;
@@ -341,6 +349,11 @@ public final class ThreadWithRecipient {
 
     public Builder setType(long type) {
       this.type = type;
+      return this;
+    }
+
+    public Builder setSnippetMessageId(long snippetMessageId) {
+      this.snippetMessageId = snippetMessageId;
       return this;
     }
 

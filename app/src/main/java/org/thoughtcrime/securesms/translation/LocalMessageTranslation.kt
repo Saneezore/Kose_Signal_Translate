@@ -21,7 +21,13 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.Keep
 import androidx.core.os.ConfigurationCompat
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.asLiveData
+import androidx.lifecycle.switchMap
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import org.signal.core.util.concurrent.SignalDispatchers
 import org.signal.core.util.dp
@@ -32,6 +38,7 @@ import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
+import org.thoughtcrime.securesms.database.model.ThreadWithRecipient
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.keyvalue.SignalStore
 import java.io.File
@@ -105,7 +112,10 @@ object LocalMessageTranslation {
     return TranslationLanguages.find(SignalStore.settings.translationLanguage(threadId)) ?: TranslationLanguages.defaultSource(target)
   }
 
+  private val previewSettings = MutableLiveData(Unit)
+
   fun refreshLanguage(threadId: Long) {
+    previewSettings.value = Unit
     val target = deviceLanguage() ?: return
     val from = sourceLanguage(threadId, target)
     if (pendingTap?.first?.threadId == threadId && pendingTap?.first?.from != from) pendingTap = null
@@ -165,6 +175,46 @@ object LocalMessageTranslation {
       if (recent.get(key) == null) submit(context.applicationContext, key, manual = false).await()
       recent.get(key) != null
     }
+  }
+
+  @JvmStatic
+  fun preview(context: Context, thread: ThreadWithRecipient, original: CharSequence): LiveData<CharSequence> {
+    val id = thread.snippetMessageId
+    if (!isAvailable || id <= 0 || thread.isOutgoing || thread.expiresIn != 0L || thread.body.isBlank()) return MutableLiveData(original)
+
+    return previewSettings.switchMap { previewBody(context, thread, original) }
+  }
+
+  private fun previewBody(context: Context, thread: ThreadWithRecipient, original: CharSequence): LiveData<CharSequence> {
+    val id = thread.snippetMessageId
+    val threadId = thread.threadId
+    // The row's existing LiveData observer cancels queued work when the row is recycled.
+    return flow<CharSequence> {
+      emit(original)
+      val target = deviceLanguage() ?: return@flow
+      val from = TranslationLanguages.find(SignalStore.settings.translationLanguage(threadId)) ?: return@flow
+      if (from == target || !from.matches(thread.body) || !SignalStore.settings.autoTranslate(threadId)) return@flow
+      val power = context.getSystemService(PowerManager::class.java)
+      val plainKey = MessageKey(threadId, id, thread.body.trim(), from, target)
+      val cached = recent.get(plainKey)
+      if (cached != null) {
+        emit("🟣 ${cached.text.replace('\n', ' ')}")
+        return@flow
+      }
+      if (power?.isPowerSaveMode == true || failed.get(plainKey) != null) return@flow
+      delay(350)
+      val record = withContext(SignalDispatchers.IO) { SignalDatabase.messages.getMessageRecordOrNull(id) } ?: return@flow
+      if (record.threadId != threadId || !isEligible(record) || !from.matches(record.body) || !thread.body.endsWith(record.body)) return@flow
+      val key = plainKey.copy(source = record.body.trim())
+      while (active != null && recent.get(key) == null) completion?.await()
+      if (power?.isPowerSaveMode == true || failed.get(key) != null || !SignalStore.settings.autoTranslate(threadId) ||
+        SignalStore.settings.translationLanguage(threadId) != from.tag || deviceLanguage() != target
+      ) return@flow
+      if (recent.get(key) == null) submit(context.applicationContext, key, manual = false).await()
+      val result = recent.get(key) ?: return@flow
+      val prefixLength = thread.body.length - record.body.length
+      emit(SpannableStringBuilder(original, 0, prefixLength).append("🟣 ").append(result.text.replace('\n', ' ')))
+    }.asLiveData(timeoutInMs = 0)
   }
 
   private fun isEligible(record: MessageRecord): Boolean {
@@ -259,6 +309,7 @@ object LocalMessageTranslation {
     worker.execute {
       unload?.cancel(false)
       val result = runTranslation(context, key)?.let { Result(it) }
+      val needsModel = manual && result == null && !File(context.noBackupFilesDir, MODEL).isFile
       unload = worker.schedule({
         if (nativeLoaded) releaseNativeModel()
       }, 20, TimeUnit.SECONDS)
@@ -267,7 +318,10 @@ object LocalMessageTranslation {
         completion = null
         if (result == null) {
           failed.put(key, Unit)
-          if (manual) Toast.makeText(context, R.string.local_translation_failed, Toast.LENGTH_SHORT).show()
+          if (manual) {
+            val message = if (needsModel) R.string.local_translation_missing_model else R.string.local_translation_failed
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+          }
         } else {
           failed.remove(key)
           recent.put(key, result)
