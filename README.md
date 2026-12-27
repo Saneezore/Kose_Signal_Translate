@@ -10,7 +10,7 @@ Supports 102 languages, powered by [Tencent Hy-MT3-1.8B](https://huggingface.co/
 
 Choose Linked to pair with an existing Signal account, or Standalone to register a primary phone.
 
-For a smaller download, use the matching **Update** APK if you’ve already translated a message with the current model on this device. For a fresh install or a model change, use the full APK. You can install it over the matching Update APK without uninstalling.
+For a fresh install or a model change, use the full APK. Or use the matching Update APK if you’ve already translated a message on this device.
 
 Based on Twin Helix's [Signal-FOSS](https://github.com/tw-hx/Signal-Android), Signal but without Google dependencies.
 
